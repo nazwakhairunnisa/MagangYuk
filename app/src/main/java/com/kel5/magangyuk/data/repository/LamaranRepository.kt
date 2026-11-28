@@ -3,12 +3,14 @@ package com.kel5.magangyuk.data.repository
 import android.database.sqlite.SQLiteConstraintException
 import androidx.room.withTransaction
 import com.kel5.magangyuk.data.local.AppDatabase
+import com.kel5.magangyuk.data.local.dao.LamaranItem
 import com.kel5.magangyuk.data.local.entity.LamaranEntity
 import com.kel5.magangyuk.data.local.entity.StatusLamaran
 import com.kel5.magangyuk.data.local.entity.TipeNotifikasi
 import com.kel5.magangyuk.util.FileStorage
 import com.kel5.magangyuk.util.FileTerpilih
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 
 // Data untuk bagian atas form (read-only) + bahan validasi
@@ -156,4 +158,8 @@ class LamaranRepository(
             HasilKirimLamaran.Gagal("Gagal mengirim lamaran. Coba lagi.")
         }
     }
+
+    // Daftar lamaran untuk menu Lamaran. Flow: otomatis update kalau data berubah.
+    fun observeLamaranSaya(mahasiswaId: Long): Flow<List<LamaranItem>> =
+        lamaranDao.observeLamaranSaya(mahasiswaId)
 }
