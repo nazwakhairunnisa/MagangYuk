@@ -2,14 +2,19 @@ package com.kel5.magangyuk.data.local
 
 import com.kel5.magangyuk.data.local.entity.DosenEntity
 import com.kel5.magangyuk.data.local.entity.JenisLowongan
+import com.kel5.magangyuk.data.local.entity.LamaranEntity
 import com.kel5.magangyuk.data.local.entity.LowonganEntity
 import com.kel5.magangyuk.data.local.entity.MahasiswaEntity
 import com.kel5.magangyuk.data.local.entity.MitraEntity
 import com.kel5.magangyuk.data.local.entity.ModeKerja
 import com.kel5.magangyuk.data.local.entity.Role
+import com.kel5.magangyuk.data.local.entity.StatusLamaran
 import com.kel5.magangyuk.data.local.entity.UserEntity
 import com.kel5.magangyuk.util.PasswordHasher
 import java.time.LocalDate
+
+// Id akun hasil seed, dipakai untuk membuat data contoh lain
+private data class IdAkun(val mhs1: Long, val mhs2: Long, val mitra1: Long, val mitra2: Long)
 
 // Data masih dummy dan sewaktu-waktu ada data asli tinggal ubah saja
 object DatabaseSeeder {
@@ -18,15 +23,14 @@ object DatabaseSeeder {
 
     // suspend = harus dipanggil dari coroutine (akses database tidak boleh di thread utama)
     suspend fun seedIfEmpty(db: AppDatabase) {
-        // Kalau sudah ada akun, berarti seed pernah jalan: jangan isi lagi
         if (db.userDao().count() > 0) return
 
-        // seedAkun mengembalikan id dua mitra, dipakai untuk membuat lowongan
-        val (mitra1, mitra2) = seedAkun(db)
-        seedLowongan(db, mitra1, mitra2)
+        val akun = seedAkun(db)
+        val lowonganIds = seedLowongan(db, akun.mitra1, akun.mitra2)
+        seedLamaran(db, akun, lowonganIds)
     }
 
-    private suspend fun seedAkun(db: AppDatabase): Pair<Long, Long> {
+    private suspend fun seedAkun(db: AppDatabase): IdAkun {
         // 1. Dosen dulu, supaya id-nya bisa dipakai sebagai dosenId mahasiswa
         val dosenId = buatUser(db, Role.DOSEN, "0101018801")
         db.dosenDao().insert(
@@ -96,18 +100,18 @@ object DatabaseSeeder {
             )
         )
 
-        return Pair(mitra1, mitra2)
+        return IdAkun(mhs1, mhs2, mitra1, mitra2)
     }
 
     // Contoh lowongan. Tanggal dihitung dari hari ini supaya lowongan selalu berstatus Aktif.
-    private suspend fun seedLowongan(db: AppDatabase, mitra1: Long, mitra2: Long) {
+    private suspend fun seedLowongan(db: AppDatabase, mitra1: Long, mitra2: Long): List<Long> {
         val today = LocalDate.now()
         // Batas daftar harus sebelum tanggal mulai (aturan spesifikasi E.3)
         val batasDaftar = today.plusDays(14).toString()
         val tglMulai = today.plusDays(21).toString()
         val tglSelesai = today.plusDays(21 + 60).toString() // durasi sekitar 2 bulan
 
-        db.lowonganDao().insert(
+        val idAndroid = db.lowonganDao().insert(
             LowonganEntity(
                 mitraId = mitra1,
                 posisi = "Android Developer Intern",
@@ -127,7 +131,7 @@ object DatabaseSeeder {
                 wajibLaporanMitra = true
             )
         )
-        db.lowonganDao().insert(
+        val idBackend = db.lowonganDao().insert(
             LowonganEntity(
                 mitraId = mitra1,
                 posisi = "Backend Developer Intern",
@@ -145,7 +149,7 @@ object DatabaseSeeder {
                 pembimbingLapangan = "Dewi Anggraini"
             )
         )
-        db.lowonganDao().insert(
+        val idUiux = db.lowonganDao().insert(
             LowonganEntity(
                 mitraId = mitra2,
                 posisi = "UI/UX Designer Intern",
@@ -164,6 +168,7 @@ object DatabaseSeeder {
                 wajibKtm = true
             )
         )
+        return listOf(idAndroid, idBackend, idUiux)
     }
 
     // Buat satu akun di tabel users dan kembalikan id-nya.
@@ -176,5 +181,41 @@ object DatabaseSeeder {
                 passwordHash = PasswordHasher.hash(DEFAULT_PASSWORD)
             )
         )
+    }
+
+    private suspend fun seedLamaran(db: AppDatabase, akun: IdAkun, lowongan: List<Long>) {
+        val (idAndroid, idBackend, idUiux) = lowongan
+        val idBudi = akun.mhs1
+        val idSari = akun.mhs2
+
+        val dao = db.lamaranDao()
+        val hari = 24L * 60 * 60 * 1000
+        val sekarang = System.currentTimeMillis()
+
+        fun buatLamaran(
+            idMahasiswa: Long,
+            idLowongan: Long,
+            status: StatusLamaran,
+            hariLalu: Int,
+            tglDiterima: Long? = null
+        ) = LamaranEntity(
+            mahasiswaId = idMahasiswa,
+            lowonganId = idLowongan,
+            tglKirim = sekarang - hariLalu * hari,
+            status = status,
+            tglDiterima = tglDiterima,
+            telepon = "081211110001",
+            cvPath = "seed/cv_dummy.pdf"   // file dummy, belum ada isinya
+        )
+
+        // Budi: Diterima (1 hari lalu -> "Sisa 2 hari"), Menunggu, Ditolak
+        dao.insert(buatLamaran(idBudi, idAndroid, StatusLamaran.DITERIMA, hariLalu = 3, tglDiterima = sekarang - 1 * hari))
+        dao.insert(buatLamaran(idBudi, idBackend, StatusLamaran.MENUNGGU, hariLalu = 3))
+        dao.insert(buatLamaran(idBudi, idUiux, StatusLamaran.DITOLAK, hariLalu = 6))
+
+        // Sari: Dibatalkan, Kedaluwarsa, Menunggu
+        dao.insert(buatLamaran(idSari, idAndroid, StatusLamaran.DIBATALKAN, hariLalu = 8))
+        dao.insert(buatLamaran(idSari, idBackend, StatusLamaran.KEDALUWARSA, hariLalu = 10))
+        dao.insert(buatLamaran(idSari, idUiux, StatusLamaran.MENUNGGU, hariLalu = 2))
     }
 }

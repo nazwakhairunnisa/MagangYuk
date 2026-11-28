@@ -52,4 +52,22 @@ interface LamaranDao {
     // Room melempar SQLiteConstraintException karena index unik di entity.
     @Insert
     suspend fun insert(lamaran: LamaranEntity): Long
+
+    // INNER JOIN: sambungkan lamaran -> lowongan (ambil posisi) -> mitra (ambil nama PT).
+    @Query(
+        """
+        SELECT l.id AS id,
+               lw.posisi AS posisi,
+               m.namaPerusahaan AS namaPerusahaan,
+               l.tglKirim AS tglKirim,
+               l.status AS status,
+               l.tglDiterima AS tglDiterima
+        FROM lamaran l
+        INNER JOIN lowongan lw ON lw.id = l.lowonganId
+        INNER JOIN mitra m ON m.userId = lw.mitraId
+        WHERE l.mahasiswaId = :mahasiswaId
+        ORDER BY l.tglKirim DESC
+        """
+    )
+    fun observeLamaranSaya(mahasiswaId: Long): Flow<List<LamaranItem>>
 }

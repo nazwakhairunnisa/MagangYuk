@@ -6,6 +6,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.kel5.magangyuk.ui.mahasiswa.lamaran.FormLamaranRoute
+import com.kel5.magangyuk.ui.mahasiswa.lamaran.LamaranRoute
 import com.kel5.magangyuk.ui.mahasiswa.lowongan.DetailLowonganRoute
 import com.kel5.magangyuk.ui.mahasiswa.lowongan.LowonganRoute
 
@@ -52,6 +53,6 @@ fun NavGraphBuilder.mahasiswaGraph(navController: NavController) {
         )
     }
 
-    composable(Routes.Mahasiswa.LAMARAN) { PlaceholderScreen("Lamaran") }
+    composable(Routes.Mahasiswa.LAMARAN) { LamaranRoute() }
     composable(Routes.Mahasiswa.MAGANG) { PlaceholderScreen("Magang Saya") }
 }
