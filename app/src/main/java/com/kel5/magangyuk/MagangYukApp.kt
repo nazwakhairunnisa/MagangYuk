@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import com.kel5.magangyuk.data.repository.LowonganRepository
 import com.kel5.magangyuk.data.repository.LowonganMahasiswaRepository
 import com.kel5.magangyuk.data.repository.ProfilRepository
+import com.kel5.magangyuk.data.repository.TawaranRepository
 import com.kel5.magangyuk.util.FileStorage
 
 // Dijalankan Android satu kali setiap app dimulai, sebelum layar pertama muncul
@@ -76,6 +77,14 @@ class MagangYukApp : Application() {
         // Isi data awal di thread IO. seedIfEmpty melewati proses kalau akun sudah ada.
         seedJob = CoroutineScope(Dispatchers.IO).launch {
             DatabaseSeeder.seedIfEmpty(database)
+            // Cek tawaran kedaluwarsa saat app dibuka (spesifikasi: dicek saat data dimuat,
+            // tanpa background job). Harus setelah seed supaya tabelnya sudah terisi.
+            tawaranRepository.periksaKedaluwarsa()
         }
+    }
+
+    // Terima/tolak tawaran + cek kedaluwarsa
+    val tawaranRepository: TawaranRepository by lazy {
+        TawaranRepository(database, notifikasiRepository)
     }
 }
