@@ -9,6 +9,7 @@ import com.kel5.magangyuk.ui.mahasiswa.lamaran.FormLamaranRoute
 import com.kel5.magangyuk.ui.mahasiswa.lamaran.LamaranRoute
 import com.kel5.magangyuk.ui.mahasiswa.lowongan.DetailLowonganRoute
 import com.kel5.magangyuk.ui.mahasiswa.lowongan.LowonganRoute
+import com.kel5.magangyuk.ui.mahasiswa.magang.MagangRoute
 
 fun NavGraphBuilder.mahasiswaGraph(navController: NavController) {
     composable(Routes.Mahasiswa.BERANDA) { PlaceholderScreen("Beranda Mahasiswa") }
@@ -54,5 +55,5 @@ fun NavGraphBuilder.mahasiswaGraph(navController: NavController) {
     }
 
     composable(Routes.Mahasiswa.LAMARAN) { LamaranRoute() }
-    composable(Routes.Mahasiswa.MAGANG) { PlaceholderScreen("Magang Saya") }
+    composable(Routes.Mahasiswa.MAGANG) { MagangRoute() }
 }
