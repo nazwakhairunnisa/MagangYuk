@@ -6,6 +6,7 @@ import androidx.room.Query
 import com.kel5.magangyuk.data.local.entity.LamaranEntity
 import com.kel5.magangyuk.data.local.entity.StatusLamaran
 import kotlinx.coroutines.flow.Flow
+import com.kel5.magangyuk.data.local.model.PelamarItem
 
 @Dao
 interface LamaranDao {
@@ -114,4 +115,42 @@ interface LamaranDao {
         """
     )
     suspend fun getTawaranKedaluwarsa(batas: Long): List<TawaranInfo>
+
+    // Daftar pelamar untuk satu mitra, terbaru di atas.
+    // lowonganId = null -> semua lowongan milik mitra (filter dropdown "Semua")
+    @Query(
+        """
+        SELECT la.id AS lamaranId, la.lowonganId AS lowonganId, la.mahasiswaId AS mahasiswaId,
+               m.nama AS nama, m.nim AS nim, m.prodi AS prodi,
+               m.fakultas AS fakultas, m.email AS email,
+               lo.posisi AS posisi,
+               la.telepon AS telepon, la.tglKirim AS tglKirim,
+               la.tglDiterima AS tglDiterima, la.status AS status,
+               la.cvPath AS cvPath, la.ktmPath AS ktmPath
+        FROM lamaran la
+        INNER JOIN mahasiswa m ON m.userId = la.mahasiswaId
+        INNER JOIN lowongan lo ON lo.id = la.lowonganId
+        WHERE lo.mitraId = :mitraId
+          AND (:lowonganId IS NULL OR la.lowonganId = :lowonganId)
+        ORDER BY la.tglKirim DESC
+        """
+    )
+    fun observePelamarByMitra(mitraId: Long, lowonganId: Long?): Flow<List<PelamarItem>>
+    // Satu lamaran apa adanya, dipakai Repository untuk cek lowongan dan penerima notifikasi
+    @Query("SELECT * FROM lamaran WHERE id = :id")
+    suspend fun getById(id: Long): LamaranEntity?
+
+    // Mitra menekan Terima: status jadi DITERIMA, catat waktu untuk hitung batas 3 hari.
+    // Hanya jalan kalau status masih MENUNGGU. Return = jumlah baris yang berubah (1 atau 0).
+    @Query(
+        """
+        UPDATE lamaran SET status = 'DITERIMA', tglDiterima = :waktu
+        WHERE id = :id AND status = 'MENUNGGU'
+        """
+    )
+    suspend fun terima(id: Long, waktu: Long): Int
+
+    // Mitra menekan Tolak. Syarat MENUNGGU sama seperti di atas.
+    @Query("UPDATE lamaran SET status = 'DITOLAK' WHERE id = :id AND status = 'MENUNGGU'")
+    suspend fun tolak(id: Long): Int
 }
