@@ -1,5 +1,6 @@
 package com.kel5.magangyuk.ui.mahasiswa.lamaran
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -49,24 +51,46 @@ import com.kel5.magangyuk.ui.theme.*
 
 @Composable
 fun LamaranRoute(modifier: Modifier = Modifier) {
-    val app = LocalContext.current.applicationContext as MagangYukApp
+    val context = LocalContext.current
+    val app = context.applicationContext as MagangYukApp
 
-    // Ambil id mahasiswa dari sesi login (pola yang sama dengan RoleScaffold)
     val session by app.sessionManager.session.collectAsState(initial = null)
-    val mahasiswaId = session?.userId ?: return   // sesi belum terbaca -> tampilkan kosong dulu
+    val mahasiswaId = session?.userId ?: return
 
     val viewModel: LamaranViewModel = viewModel(
-        key = "lamaran_$mahasiswaId",   // ganti akun di satu HP = ViewModel baru
-        factory = LamaranViewModel.factory(app.lamaranRepository, mahasiswaId)
+        key = "lamaran_$mahasiswaId",
+        factory = LamaranViewModel.factory(
+            app.lamaranRepository,
+            app.tawaranRepository,
+            mahasiswaId
+        )
     )
     val state by viewModel.uiState.collectAsState()
+
+    // Tampilkan hasil aksi sekali, lalu hapus dari state supaya tidak muncul ulang
+    // (misalnya saat layar diputar).
+    LaunchedEffect(state.aksi.pesan) {
+        state.aksi.pesan?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            viewModel.onPesanDibaca()
+        }
+    }
+
+    // Dialog tampil kalau state.aksi.dialog tidak null
+    state.aksi.dialog?.let { dialog ->
+        TawaranDialog(
+            dialog = dialog,
+            memproses = state.aksi.memproses,
+            onConfirm = viewModel::onDialogConfirm,
+            onDismiss = viewModel::onDialogDismiss
+        )
+    }
 
     LamaranScreen(
         state = state,
         onFilterChange = viewModel::onFilterChange,
-        // TODO feature/mhs-tawaran: dialog konfirmasi + proses terima/tolak
-        onTerimaTawaran = { },
-        onTolakTawaran = { },
+        onTerimaTawaran = viewModel::onTerimaClick,
+        onTolakTawaran = viewModel::onTolakClick,
         modifier = modifier
     )
 }

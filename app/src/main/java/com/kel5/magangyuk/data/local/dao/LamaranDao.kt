@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import com.kel5.magangyuk.data.local.entity.LamaranEntity
+import com.kel5.magangyuk.data.local.entity.StatusLamaran
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -70,4 +71,47 @@ interface LamaranDao {
         """
     )
     fun observeLamaranSaya(mahasiswaId: Long): Flow<List<LamaranItem>>
+
+    // Satu lamaran lengkap dengan id mitra + nama PT (buat validasi dan isi notifikasi)
+    @Query(
+        """
+        SELECT l.id AS id, l.mahasiswaId AS mahasiswaId, l.lowonganId AS lowonganId,
+               lw.mitraId AS mitraId, lw.posisi AS posisi,
+               m.namaPerusahaan AS namaPerusahaan,
+               l.status AS status, l.tglDiterima AS tglDiterima
+        FROM lamaran l
+        INNER JOIN lowongan lw ON lw.id = l.lowonganId
+        INNER JOIN mitra m ON m.userId = lw.mitraId
+        WHERE l.id = :lamaranId
+        """
+    )
+    suspend fun getTawaranInfo(lamaranId: Long): TawaranInfo?
+
+    @Query("UPDATE lamaran SET status = :status WHERE id = :lamaranId")
+    suspend fun updateStatus(lamaranId: Long, status: StatusLamaran)
+
+    // Batalkan lamaran aktif lain milik mahasiswa yang sama (kecuali yang baru diterima)
+    @Query(
+        """
+        UPDATE lamaran SET status = 'DIBATALKAN'
+        WHERE mahasiswaId = :mahasiswaId AND id != :kecualiId
+          AND status IN ('MENUNGGU', 'DITERIMA')
+        """
+    )
+    suspend fun batalkanAktifLain(mahasiswaId: Long, kecualiId: Long): Int
+
+    // Semua tawaran (semua mahasiswa) yang tglDiterima-nya sudah lewat batas
+    @Query(
+        """
+        SELECT l.id AS id, l.mahasiswaId AS mahasiswaId, l.lowonganId AS lowonganId,
+               lw.mitraId AS mitraId, lw.posisi AS posisi,
+               m.namaPerusahaan AS namaPerusahaan,
+               l.status AS status, l.tglDiterima AS tglDiterima
+        FROM lamaran l
+        INNER JOIN lowongan lw ON lw.id = l.lowonganId
+        INNER JOIN mitra m ON m.userId = lw.mitraId
+        WHERE l.status = 'DITERIMA' AND l.tglDiterima IS NOT NULL AND l.tglDiterima <= :batas
+        """
+    )
+    suspend fun getTawaranKedaluwarsa(batas: Long): List<TawaranInfo>
 }
