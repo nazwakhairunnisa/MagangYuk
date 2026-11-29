@@ -5,6 +5,7 @@ import com.kel5.magangyuk.data.local.entity.JenisLowongan
 import com.kel5.magangyuk.data.local.entity.LamaranEntity
 import com.kel5.magangyuk.data.local.entity.LowonganEntity
 import com.kel5.magangyuk.data.local.entity.MahasiswaEntity
+import com.kel5.magangyuk.data.local.entity.MagangEntity
 import com.kel5.magangyuk.data.local.entity.MitraEntity
 import com.kel5.magangyuk.data.local.entity.ModeKerja
 import com.kel5.magangyuk.data.local.entity.Role
@@ -14,7 +15,11 @@ import com.kel5.magangyuk.util.PasswordHasher
 import java.time.LocalDate
 
 // Id akun hasil seed, dipakai untuk membuat data contoh lain
-private data class IdAkun(val mhs1: Long, val mhs2: Long, val mitra1: Long, val mitra2: Long)
+private data class IdAkun(
+    val mhs1: Long, val mhs2: Long, val mhs3: Long,
+    val mitra1: Long, val mitra2: Long,
+    val dosen: Long
+)
 
 // Data masih dummy dan sewaktu-waktu ada data asli tinggal ubah saja
 object DatabaseSeeder {
@@ -28,6 +33,7 @@ object DatabaseSeeder {
         val akun = seedAkun(db)
         val lowonganIds = seedLowongan(db, akun.mitra1, akun.mitra2)
         seedLamaran(db, akun, lowonganIds)
+        seedMagang(db, akun)
     }
 
     private suspend fun seedAkun(db: AppDatabase): IdAkun {
@@ -71,6 +77,19 @@ object DatabaseSeeder {
                 dosenId = dosenId
             )
         )
+        val mhs3 = buatUser(db, Role.MAHASISWA, "231402003")
+        db.mahasiswaDao().insert(
+            MahasiswaEntity(
+                userId = mhs3,
+                nama = "Alam Ramadhan",
+                nim = "231402003",
+                prodi = "Teknologi Informasi",
+                fakultas = "Ilmu Komputer dan Teknologi Informasi",
+                telepon = "081211110003",
+                email = "alam.ramadhan@students.kampus.ac.id",
+                dosenId = dosenId
+            )
+        )
 
         // 3. Mitra (perusahaan)
         val mitra1 = buatUser(db, Role.MITRA, "hrd@teknusa.co.id")
@@ -100,7 +119,7 @@ object DatabaseSeeder {
             )
         )
 
-        return IdAkun(mhs1, mhs2, mitra1, mitra2)
+        return IdAkun(mhs1, mhs2, mhs3, mitra1, mitra2, dosenId)
     }
 
     // Contoh lowongan. Tanggal dihitung dari hari ini supaya lowongan selalu berstatus Aktif.
@@ -217,5 +236,52 @@ object DatabaseSeeder {
         dao.insert(buatLamaran(idSari, idAndroid, StatusLamaran.DIBATALKAN, hariLalu = 8))
         dao.insert(buatLamaran(idSari, idBackend, StatusLamaran.KEDALUWARSA, hariLalu = 10))
         dao.insert(buatLamaran(idSari, idUiux, StatusLamaran.MENUNGGU, hariLalu = 2))
+    }
+
+    // Satu mahasiswa (Alam) yang sudah magang dan sedang berjalan,
+    // supaya Menu Magang bisa diuji. Lowongannya sudah lewat batas daftar, jadi tidak tampil di daftar Lowongan.
+    private suspend fun seedMagang(db: AppDatabase, akun: IdAkun) {
+        val today = LocalDate.now()
+        val hari = 24L * 60 * 60 * 1000
+        val sekarang = System.currentTimeMillis()
+
+        val idLowongan = db.lowonganDao().insert(
+            LowonganEntity(
+                mitraId = akun.mitra1,
+                posisi = "Data Analyst Intern",
+                divisi = "Data",
+                deskripsi = "Membantu tim menganalisis data penjualan dan membuat laporan.",
+                persyaratan = "Memahami dasar SQL dan statistik.",
+                jurusan = "Teknologi Informasi",
+                kuota = 1,
+                lokasi = "Medan",
+                mode = ModeKerja.ONSITE,
+                jenis = JenisLowongan.PAID,
+                tglMulai = today.minusDays(30).toString(),
+                tglSelesai = today.plusDays(30).toString(),
+                batasDaftar = today.minusDays(40).toString(),
+                pembimbingLapangan = "Maya Putri",
+                wajibLaporanMitra = true
+            )
+        )
+        val idLamaran = db.lamaranDao().insert(
+            LamaranEntity(
+                mahasiswaId = akun.mhs3,
+                lowonganId = idLowongan,
+                tglKirim = sekarang - 45 * hari,
+                status = StatusLamaran.DIKONFIRMASI,
+                tglDiterima = sekarang - 40 * hari,
+                telepon = "081211110003",
+                cvPath = "seed/cv_dummy.pdf"
+            )
+        )
+        db.magangDao().insert(
+            MagangEntity(
+                lamaranId = idLamaran,
+                mahasiswaId = akun.mhs3,
+                lowonganId = idLowongan,
+                dosenId = akun.dosen
+            )
+        )
     }
 }

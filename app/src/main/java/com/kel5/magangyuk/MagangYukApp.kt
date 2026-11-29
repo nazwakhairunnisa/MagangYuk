@@ -14,6 +14,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import com.kel5.magangyuk.data.repository.LowonganRepository
 import com.kel5.magangyuk.data.repository.LowonganMahasiswaRepository
+import com.kel5.magangyuk.data.repository.MagangRepository
 import com.kel5.magangyuk.data.repository.ProfilRepository
 import com.kel5.magangyuk.data.repository.TawaranRepository
 import com.kel5.magangyuk.util.FileStorage
@@ -61,6 +62,10 @@ class MagangYukApp : Application() {
 
     val lamaranRepository: LamaranRepository by lazy {
         LamaranRepository(database, lowonganRepository, notifikasiRepository, fileStorage)
+    }
+
+    val magangRepository: MagangRepository by lazy {
+        MagangRepository(database.magangDao())
     }
 
     // Splash menunggu tiket ini selesai (join) sebelum mengecek sesi,
