@@ -37,6 +37,16 @@
                 <data android:scheme="magangyuk" android:host="login" />
             </intent-filter>
         </activity>
+        <!-- Memberi izin sementara ke aplikasi lain (PDF viewer, galeri) untuk membuka file kita -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

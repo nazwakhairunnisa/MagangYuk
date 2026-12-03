@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Semua file di penyimpanan internal app (tempat CV, KTM, dan laporan disalin) -->
+    <files-path name="berkas" path="." />
+</paths>

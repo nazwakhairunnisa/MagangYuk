@@ -36,6 +36,7 @@ import com.kel5.magangyuk.ui.common.AppHeader
 import com.kel5.magangyuk.ui.common.BottomNavBar
 import com.kel5.magangyuk.ui.common.BottomNavItem
 import com.kel5.magangyuk.ui.mitra.lowongan.LowonganRoutes
+import com.kel5.magangyuk.ui.mitra.pelamar.PelamarRoutes
 import com.kel5.magangyuk.ui.notifikasi.NotifikasiPermissionRequester
 import com.kel5.magangyuk.ui.notifikasi.NotifikasiRoute
 import com.kel5.magangyuk.ui.notifikasi.NotifikasiViewModel
@@ -91,6 +92,7 @@ fun RoleScaffold(
     // startsWith: rute detail (mis. "mhs/lowongan/detail/3") tetap menyalakan menu induknya.
     val selectedRoute = tabs.firstOrNull { currentRoute?.startsWith(it.route) == true }
         ?.route.orEmpty()
+
 
     // Dialog izin notifikasi: muncul sekali setelah login
     NotifikasiPermissionRequester()
@@ -177,7 +179,11 @@ private fun hidesAppHeader(route: String?): Boolean {
     val routesWithOwnHeader = listOf(
         LowonganRoutes.FORM,
         Routes.PROFIL,
+<<<<<<< HEAD
         Routes.Mahasiswa.PRESENSI,   // <- baru dari PR Presensi
+=======
+        PelamarRoutes.DETAIL.substringBefore("/{"),
+>>>>>>> main
         Routes.Mahasiswa.DETAIL_LOWONGAN.substringBefore("/{"),
         Routes.Mahasiswa.FORM_LAMARAN.substringBefore("/{")
     )
