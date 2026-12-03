@@ -16,6 +16,8 @@ import com.kel5.magangyuk.ui.mitra.lowongan.LowonganMitraViewModel
 import com.kel5.magangyuk.ui.mitra.lowongan.LowonganMitraViewModelFactory
 import com.kel5.magangyuk.ui.mitra.lowongan.LowonganRoutes
 import com.kel5.magangyuk.ui.mitra.pelamar.PelamarScreen
+import com.kel5.magangyuk.ui.mitra.pelamar.DetailPelamarScreen
+import com.kel5.magangyuk.ui.mitra.pelamar.PelamarRoutes
 
 fun NavGraphBuilder.mitraGraph(navController: NavController) {
     composable(Routes.Mitra.BERANDA) { PlaceholderScreen("Beranda Mitra") }
@@ -45,7 +47,18 @@ fun NavGraphBuilder.mitraGraph(navController: NavController) {
     }
 
     composable(Routes.Mitra.PELAMAR) {
-        PelamarScreen(onDetail = { /* Detail Pelamar menyusul */ })
+        PelamarScreen(onDetail = { id -> navController.navigate(PelamarRoutes.detail(id)) })
+    }
+
+    composable(
+        route = PelamarRoutes.DETAIL,
+        arguments = listOf(navArgument("id") { type = NavType.LongType })
+    ) { entry ->
+        val id = entry.arguments?.getLong("id") ?: 0L
+        DetailPelamarScreen(
+            lamaranId = id,
+            onBack = { navController.popBackStack() }
+        )
     }
     composable(Routes.Mitra.MAGANG) { PlaceholderScreen("Magang Mitra") }
 }

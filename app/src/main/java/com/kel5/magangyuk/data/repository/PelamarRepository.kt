@@ -38,6 +38,15 @@ class PelamarRepository(
     fun observePelamar(mitraId: Long, lowonganId: Long?): Flow<List<PelamarItem>> =
         lamaranDao.observePelamarByMitra(mitraId, lowonganId)
 
+    fun observeDetail(mitraId: Long, lamaranId: Long): Flow<PelamarItem?> =
+        lamaranDao.observePelamarById(mitraId, lamaranId)
+
+    suspend fun hitungSisaKuota(lowonganId: Long): Pair<Int, Int> {
+        val lowongan = lowonganDao.getById(lowonganId) ?: return 0 to 0
+        val terisi = lowonganDao.countTerisi(lowonganId)
+        return (lowongan.kuota - terisi).coerceAtLeast(0) to lowongan.kuota
+    }
+
     suspend fun terima(mitraId: Long, lamaranId: Long): HasilKeputusan =
         database.withTransaction {
             val lamaran = lamaranDao.getById(lamaranId)

@@ -153,4 +153,21 @@ interface LamaranDao {
     // Mitra menekan Tolak. Syarat MENUNGGU sama seperti di atas.
     @Query("UPDATE lamaran SET status = 'DITOLAK' WHERE id = :id AND status = 'MENUNGGU'")
     suspend fun tolak(id: Long): Int
+
+    @Query(
+        """
+        SELECT la.id AS lamaranId, la.lowonganId AS lowonganId, la.mahasiswaId AS mahasiswaId,
+               m.nama AS nama, m.nim AS nim, m.prodi AS prodi,
+               m.fakultas AS fakultas, m.email AS email,
+               lo.posisi AS posisi,
+               la.telepon AS telepon, la.tglKirim AS tglKirim,
+               la.tglDiterima AS tglDiterima, la.status AS status,
+               la.cvPath AS cvPath, la.ktmPath AS ktmPath
+        FROM lamaran la
+        INNER JOIN mahasiswa m ON m.userId = la.mahasiswaId
+        INNER JOIN lowongan lo ON lo.id = la.lowonganId
+        WHERE la.id = :lamaranId AND lo.mitraId = :mitraId
+        """
+    )
+    fun observePelamarById(mitraId: Long, lamaranId: Long): Flow<PelamarItem?>
 }
