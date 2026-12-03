@@ -18,6 +18,7 @@ import com.kel5.magangyuk.data.repository.MagangRepository
 import com.kel5.magangyuk.data.repository.ProfilRepository
 import com.kel5.magangyuk.data.repository.TawaranRepository
 import com.kel5.magangyuk.util.FileStorage
+import com.kel5.magangyuk.data.repository.PelamarRepository
 
 // Dijalankan Android satu kali setiap app dimulai, sebelum layar pertama muncul
 class MagangYukApp : Application() {
@@ -91,5 +92,10 @@ class MagangYukApp : Application() {
     // Terima/tolak tawaran + cek kedaluwarsa
     val tawaranRepository: TawaranRepository by lazy {
         TawaranRepository(database, notifikasiRepository)
+    }
+
+    // Daftar pelamar + Terima/Tolak (sisi mitra)
+    val pelamarRepository: PelamarRepository by lazy {
+        PelamarRepository(database, notifikasiRepository)
     }
 }
