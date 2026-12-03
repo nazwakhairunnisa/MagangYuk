@@ -179,11 +179,8 @@ private fun hidesAppHeader(route: String?): Boolean {
     val routesWithOwnHeader = listOf(
         LowonganRoutes.FORM,
         Routes.PROFIL,
-<<<<<<< HEAD
-        Routes.Mahasiswa.PRESENSI,   // <- baru dari PR Presensi
-=======
+        Routes.Mahasiswa.PRESENSI,
         PelamarRoutes.DETAIL.substringBefore("/{"),
->>>>>>> main
         Routes.Mahasiswa.DETAIL_LOWONGAN.substringBefore("/{"),
         Routes.Mahasiswa.FORM_LAMARAN.substringBefore("/{")
     )
