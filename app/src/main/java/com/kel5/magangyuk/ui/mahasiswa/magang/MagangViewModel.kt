@@ -9,14 +9,16 @@ import com.kel5.magangyuk.data.repository.MagangRepository
 import com.kel5.magangyuk.util.SemesterCalculator
 import com.kel5.magangyuk.util.StatusMagang
 import com.kel5.magangyuk.util.TanggalFormat
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
 
 // Kartu "Presensi Hari Ini". Sementara selalu "belum absen".
-// TODO(feature/mhs-presensi): isi dari data presensi hari ini.
 data class PresensiHariIniUi(
     val sudahHadir: Boolean = false,
     val lokasi: String? = null
@@ -45,12 +47,25 @@ class MagangViewModel(
     mahasiswaId: Long
 ) : ViewModel() {
 
-    // map: setiap kali Room mengirim data baru, ubah jadi UiState.
-    // stateIn: ubah Flow biasa jadi StateFlow yang selalu punya nilai terakhir,
-    // berhenti 5 detik setelah layar tidak dilihat (hemat resource).
+    // flatMapLatest: setiap kali data magang berubah, "pindah" mendengarkan presensi magang itu.
+    // Analoginya ganti saluran TV: saluran lama dimatikan, saluran baru dinyalakan.
+    @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<MagangUiState> = repository.observeMagangSaya(mahasiswaId)
-        .map { item ->
-            MagangUiState(memuat = false, magang = item?.keUi(LocalDate.now()))
+        .flatMapLatest { item ->
+            if (item == null) {
+                flowOf(MagangUiState(memuat = false))
+            } else {
+                repository.observePresensiHariIni(item.id).map { presensi ->
+                    MagangUiState(
+                        memuat = false,
+                        magang = item.keUi(LocalDate.now()),
+                        presensiHariIni = PresensiHariIniUi(
+                            sudahHadir = presensi != null,
+                            lokasi = presensi?.lokasi
+                        )
+                    )
+                }
+            }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MagangUiState())
 

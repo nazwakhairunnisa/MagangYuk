@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -62,9 +63,14 @@ fun RoleScaffold(
     val currentRoute = backStackEntry?.destination?.route
     val showAppHeader = !hidesAppHeader(currentRoute)
 
+    val app = LocalContext.current.applicationContext as MagangYukApp
+
+    // Id user dibaca sekali di sini lalu dibagikan ke semua layar lewat LocalUserId
+    val session by app.sessionManager.session.collectAsState(initial = null)
+    val userId = session?.userId ?: return
+
     // Satu NotifikasiViewModel untuk header (badge) DAN layar Notifikasi.
     // Dibuat di sini (di luar NavHost dalam), jadi keduanya melihat data yang sama.
-    val app = LocalContext.current.applicationContext as MagangYukApp
     val notifViewModel: NotifikasiViewModel = viewModel(
         factory = NotifikasiViewModelFactory(app.notifikasiRepository, app.sessionManager)
     )
@@ -72,11 +78,10 @@ fun RoleScaffold(
 
     // Ketuk notifikasi dari status bar (spesifikasi K.3):
     // penerima = akun yang sedang login -> langsung ke layar tujuan, selain itu tetap di Beranda.
-    // LaunchedEffect(notifTap): jalan sekali setiap ada ketukan baru.
     LaunchedEffect(notifTap) {
         val tap = notifTap ?: return@LaunchedEffect
-        val session = app.sessionManager.session.first()
-        if (session != null && session.userId == tap.userId) {
+        val sesi = app.sessionManager.session.first()
+        if (sesi != null && sesi.userId == tap.userId) {
             navController.navigateToTab(notifikasiTujuan(role, tap.tipe))
         }
         onNotifTapConsumed() // kosongkan, supaya tidak diproses ulang
@@ -133,32 +138,32 @@ fun RoleScaffold(
             )
         }
 
-        NavHost(
-            navController = navController,
-            startDestination = tabs.first().route,
-            modifier = Modifier.padding(contentPadding)
-        ) {
-            composable(Routes.NOTIFIKASI) {
-                // ViewModel + penandaan dibaca sudah diurus NotifikasiRoute (buatan B).
-                // Kita cukup menentukan tujuan saat kartu diketuk.
-                NotifikasiRoute(
-                    onNavigateTo = { item ->
-                        navController.navigateToTab(notifikasiTujuan(role, item.tipe))
-                    }
-                )
-            }
-            composable(Routes.PROFIL) {
-                ProfilRoute(
-                    onBack = { navController.popBackStack() },
-                    onLogout = onLogout
-                )
-            }
+        CompositionLocalProvider(LocalUserId provides userId) {
+            NavHost(
+                navController = navController,
+                startDestination = tabs.first().route,
+                modifier = Modifier.padding(contentPadding)
+            ) {
+                composable(Routes.NOTIFIKASI) {
+                    NotifikasiRoute(
+                        onNavigateTo = { item ->
+                            navController.navigateToTab(notifikasiTujuan(role, item.tipe))
+                        }
+                    )
+                }
+                composable(Routes.PROFIL) {
+                    ProfilRoute(
+                        onBack = { navController.popBackStack() },
+                        onLogout = onLogout
+                    )
+                }
 
-            // Layar khusus role
-            when (role) {
-                Role.MAHASISWA -> mahasiswaGraph(navController)
-                Role.MITRA -> mitraGraph(navController)
-                Role.DOSEN -> dosenGraph(navController)
+                // Layar khusus role
+                when (role) {
+                    Role.MAHASISWA -> mahasiswaGraph(navController)
+                    Role.MITRA -> mitraGraph(navController)
+                    Role.DOSEN -> dosenGraph(navController)
+                }
             }
         }
     }
@@ -174,7 +179,11 @@ private fun hidesAppHeader(route: String?): Boolean {
     val routesWithOwnHeader = listOf(
         LowonganRoutes.FORM,
         Routes.PROFIL,
+<<<<<<< HEAD
+        Routes.Mahasiswa.PRESENSI,   // <- baru dari PR Presensi
+=======
         PelamarRoutes.DETAIL.substringBefore("/{"),
+>>>>>>> main
         Routes.Mahasiswa.DETAIL_LOWONGAN.substringBefore("/{"),
         Routes.Mahasiswa.FORM_LAMARAN.substringBefore("/{")
     )
@@ -185,7 +194,6 @@ private fun hidesAppHeader(route: String?): Boolean {
 private fun NavController.navigateToTab(route: String) {
     // Notifikasi dan Profil adalah layar sementara dari header, bukan bagian menu mana pun.
     // Dibuang dulu TANPA saveState, supaya tidak ikut tersimpan lalu muncul lagi saat menu dibuka.
-    // Kalau layarnya memang tidak ada di tumpukan, hasilnya false dan tidak terjadi apa-apa.
     popBackStack(Routes.NOTIFIKASI, inclusive = true)
     popBackStack(Routes.PROFIL, inclusive = true)
 

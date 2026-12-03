@@ -1,6 +1,7 @@
 package com.kel5.magangyuk
 
 import android.app.Application
+import android.util.Log
 import com.kel5.magangyuk.data.local.AppDatabase
 import com.kel5.magangyuk.data.local.DatabaseSeeder
 import com.kel5.magangyuk.data.repository.AuthRepository
@@ -15,9 +16,11 @@ import kotlinx.coroutines.launch
 import com.kel5.magangyuk.data.repository.LowonganRepository
 import com.kel5.magangyuk.data.repository.LowonganMahasiswaRepository
 import com.kel5.magangyuk.data.repository.MagangRepository
+import com.kel5.magangyuk.data.repository.PresensiRepository
 import com.kel5.magangyuk.data.repository.ProfilRepository
 import com.kel5.magangyuk.data.repository.TawaranRepository
 import com.kel5.magangyuk.util.FileStorage
+import com.kel5.magangyuk.util.LocationProvider
 import com.kel5.magangyuk.data.repository.PelamarRepository
 
 // Dijalankan Android satu kali setiap app dimulai, sebelum layar pertama muncul
@@ -66,8 +69,14 @@ class MagangYukApp : Application() {
     }
 
     val magangRepository: MagangRepository by lazy {
-        MagangRepository(database.magangDao())
+        MagangRepository(database.magangDao(), database.presensiDao())
     }
+
+    val presensiRepository: PresensiRepository by lazy {
+        PresensiRepository(database.presensiDao(), database.magangDao())
+    }
+
+    val locationProvider: LocationProvider by lazy { LocationProvider(this) }
 
     // Splash menunggu tiket ini selesai (join) sebelum mengecek sesi,
     // supaya login pertama tidak gagal karena data belum terisi.

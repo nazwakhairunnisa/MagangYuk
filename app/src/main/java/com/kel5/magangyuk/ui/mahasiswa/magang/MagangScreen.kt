@@ -43,17 +43,20 @@ import com.kel5.magangyuk.ui.common.ChipTone
 import com.kel5.magangyuk.ui.common.EmptyState
 import com.kel5.magangyuk.ui.common.SegmentedToggle
 import com.kel5.magangyuk.ui.common.StatusChip
+import com.kel5.magangyuk.ui.navigation.LocalUserId
 import com.kel5.magangyuk.ui.theme.*
 import com.kel5.magangyuk.util.StatusMagang
 
 private val TAB_MAGANG = listOf("Logbook", "Proposal", "Penilaian")
 
 @Composable
-fun MagangRoute(modifier: Modifier = Modifier) {
+fun MagangRoute(
+    onPresensiClick: () -> Unit,
+                modifier: Modifier = Modifier
+) {
     val app = LocalContext.current.applicationContext as MagangYukApp
 
-    val session by app.sessionManager.session.collectAsState(initial = null)
-    val mahasiswaId = session?.userId ?: return
+    val mahasiswaId = LocalUserId.current
 
     val viewModel: MagangViewModel = viewModel(
         key = "magang_$mahasiswaId",
@@ -61,13 +64,14 @@ fun MagangRoute(modifier: Modifier = Modifier) {
     )
     val state by viewModel.uiState.collectAsState()
 
-    MagangScreen(state = state, modifier = modifier)
+    MagangScreen(state = state, onPresensiClick = onPresensiClick, modifier = modifier)
 }
 
 // Stateless: hanya menggambar state yang diberikan
 @Composable
 fun MagangScreen(
     state: MagangUiState,
+    onPresensiClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val magang = state.magang
@@ -82,7 +86,11 @@ fun MagangScreen(
                 icon = Icons.Default.Work,
                 text = "Belum ada magang aktif. Cek status lamaranmu."
             )
-            else -> MagangContent(magang = magang, presensi = state.presensiHariIni)
+            else -> MagangContent(
+                magang = magang,
+                presensi = state.presensiHariIni,
+                onPresensiClick = onPresensiClick
+            )
         }
     }
 }
@@ -90,7 +98,8 @@ fun MagangScreen(
 @Composable
 private fun MagangContent(
     magang: MagangUi,
-    presensi: PresensiHariIniUi
+    presensi: PresensiHariIniUi,
+    onPresensiClick: () -> Unit
 ) {
     // rememberSaveable: tab yang dipilih tidak hilang saat layar diputar
     var tabIndex by rememberSaveable { mutableStateOf(0) }
@@ -103,7 +112,7 @@ private fun MagangContent(
         item { KartuPosisi(magang) }
 
         if (magang.status == StatusMagang.AKTIF_BERJALAN) {
-            item { KartuPresensi(presensi) }
+            item { KartuPresensi(presensi, onPresensiClick) }
         }
 
         item {
@@ -222,12 +231,12 @@ private fun BarisInfo(label: String, isi: String) {
 }
 
 @Composable
-private fun KartuPresensi(presensi: PresensiHariIniUi) {
-    // Merah kalau belum absen, hijau kalau sudah
+private fun KartuPresensi(presensi: PresensiHariIniUi, onClick: () -> Unit) {
     val bgIkon = if (presensi.sudahHadir) StatusGreenBg else StatusRedBg
     val warnaIkon = if (presensi.sudahHadir) StatusGreenText else StatusRedText
 
     Card(
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = White),
