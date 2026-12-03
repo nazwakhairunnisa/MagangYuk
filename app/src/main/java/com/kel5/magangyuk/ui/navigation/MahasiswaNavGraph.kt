@@ -10,6 +10,7 @@ import com.kel5.magangyuk.ui.mahasiswa.lamaran.LamaranRoute
 import com.kel5.magangyuk.ui.mahasiswa.lowongan.DetailLowonganRoute
 import com.kel5.magangyuk.ui.mahasiswa.lowongan.LowonganRoute
 import com.kel5.magangyuk.ui.mahasiswa.magang.MagangRoute
+import com.kel5.magangyuk.ui.mahasiswa.presensi.PresensiRoute
 
 fun NavGraphBuilder.mahasiswaGraph(navController: NavController) {
     composable(Routes.Mahasiswa.BERANDA) { PlaceholderScreen("Beranda Mahasiswa") }
@@ -55,5 +56,12 @@ fun NavGraphBuilder.mahasiswaGraph(navController: NavController) {
     }
 
     composable(Routes.Mahasiswa.LAMARAN) { LamaranRoute() }
-    composable(Routes.Mahasiswa.MAGANG) { MagangRoute() }
+    composable(Routes.Mahasiswa.MAGANG) {
+        MagangRoute(
+            onPresensiClick = { navController.navigate(Routes.Mahasiswa.PRESENSI) }
+        )
+    }
+    composable(Routes.Mahasiswa.PRESENSI) {
+        PresensiRoute(onBack = { navController.popBackStack() })
+    }
 }

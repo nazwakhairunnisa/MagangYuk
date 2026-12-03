@@ -28,6 +28,7 @@ object Routes {
         const val LOWONGAN = "mhs/lowongan"
         const val LAMARAN = "mhs/lamaran"
         const val MAGANG = "mhs/magang"
+        const val PRESENSI = "mhs/magang/presensi" // Diawali "mhs/magang" supaya menu Magang tetap menyala di navbar
 
         const val ARG_LOWONGAN_ID = "id"
         const val DETAIL_LOWONGAN = "mhs/lowongan/detail/{$ARG_LOWONGAN_ID}"

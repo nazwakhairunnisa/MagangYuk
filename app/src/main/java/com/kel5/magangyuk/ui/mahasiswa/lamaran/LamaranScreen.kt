@@ -47,6 +47,7 @@ import com.kel5.magangyuk.ui.common.FilterChipItem
 import com.kel5.magangyuk.ui.common.InitialAvatar
 import com.kel5.magangyuk.ui.common.StatusChip
 import com.kel5.magangyuk.ui.common.WarningBanner
+import com.kel5.magangyuk.ui.navigation.LocalUserId
 import com.kel5.magangyuk.ui.theme.*
 
 @Composable
@@ -54,8 +55,7 @@ fun LamaranRoute(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val app = context.applicationContext as MagangYukApp
 
-    val session by app.sessionManager.session.collectAsState(initial = null)
-    val mahasiswaId = session?.userId ?: return
+    val mahasiswaId = LocalUserId.current
 
     val viewModel: LamaranViewModel = viewModel(
         key = "lamaran_$mahasiswaId",

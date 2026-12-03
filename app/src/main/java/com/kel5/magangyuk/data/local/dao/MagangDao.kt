@@ -19,6 +19,11 @@ data class MagangSayaItem(
     val namaDosen: String?          // null kalau dosen belum ditetapkan
 )
 
+// Periode magang saja, dipakai untuk memvalidasi presensi
+data class PeriodeMagang(
+    val tglMulai: String,
+    val tglSelesai: String
+)
 @Dao
 interface MagangDao {
 
@@ -56,4 +61,14 @@ interface MagangDao {
         """
     )
     fun observeMagangSaya(mahasiswaId: Long): Flow<MagangSayaItem?>
+
+    @Query(
+        """
+        SELECT l.tglMulai AS tglMulai, l.tglSelesai AS tglSelesai
+        FROM magang m
+        JOIN lowongan l ON l.id = m.lowonganId
+        WHERE m.id = :magangId
+        """
+    )
+    suspend fun getPeriode(magangId: Long): PeriodeMagang?
 }

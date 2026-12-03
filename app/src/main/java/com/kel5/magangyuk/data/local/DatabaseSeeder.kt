@@ -1,5 +1,7 @@
 package com.kel5.magangyuk.data.local
 
+import android.util.Log
+import androidx.room.withTransaction
 import com.kel5.magangyuk.data.local.entity.DosenEntity
 import com.kel5.magangyuk.data.local.entity.JenisLowongan
 import com.kel5.magangyuk.data.local.entity.LamaranEntity
@@ -8,11 +10,13 @@ import com.kel5.magangyuk.data.local.entity.MahasiswaEntity
 import com.kel5.magangyuk.data.local.entity.MagangEntity
 import com.kel5.magangyuk.data.local.entity.MitraEntity
 import com.kel5.magangyuk.data.local.entity.ModeKerja
+import com.kel5.magangyuk.data.local.entity.PresensiEntity
 import com.kel5.magangyuk.data.local.entity.Role
 import com.kel5.magangyuk.data.local.entity.StatusLamaran
 import com.kel5.magangyuk.data.local.entity.UserEntity
 import com.kel5.magangyuk.util.PasswordHasher
 import java.time.LocalDate
+import kotlin.coroutines.cancellation.CancellationException
 
 // Id akun hasil seed, dipakai untuk membuat data contoh lain
 private data class IdAkun(
@@ -28,12 +32,21 @@ object DatabaseSeeder {
 
     // suspend = harus dipanggil dari coroutine (akses database tidak boleh di thread utama)
     suspend fun seedIfEmpty(db: AppDatabase) {
-        if (db.userDao().count() > 0) return
+        val jumlah = db.userDao().count()
+        if (jumlah > 0) return
 
-        val akun = seedAkun(db)
-        val lowonganIds = seedLowongan(db, akun.mitra1, akun.mitra2)
-        seedLamaran(db, akun, lowonganIds)
-        seedMagang(db, akun)
+        try {
+            db.withTransaction {
+                val akun = seedAkun(db)
+                val lowonganIds = seedLowongan(db, akun.mitra1, akun.mitra2)
+                seedLamaran(db, akun, lowonganIds)
+                seedMagang(db, akun)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e("DatabaseSeeder", "Seed gagal", e)
+        }
     }
 
     private suspend fun seedAkun(db: AppDatabase): IdAkun {
@@ -275,12 +288,30 @@ object DatabaseSeeder {
                 cvPath = "seed/cv_dummy.pdf"
             )
         )
-        db.magangDao().insert(
+        val idMagang = db.magangDao().insert(
             MagangEntity(
                 lamaranId = idLamaran,
                 mahasiswaId = akun.mhs3,
                 lowonganId = idLowongan,
                 dosenId = akun.dosen
+            )
+        )
+
+        // Dua presensi lampau (BUKAN hari ini), supaya tombol hari ini tetap bisa dites
+        db.presensiDao().insert(
+            PresensiEntity(
+                magangId = idMagang,
+                tanggal = today.minusDays(2).toString(),
+                jamHadir = "08:02",
+                lokasi = "Jl. Gatot Subroto, Medan"
+            )
+        )
+        db.presensiDao().insert(
+            PresensiEntity(
+                magangId = idMagang,
+                tanggal = today.minusDays(1).toString(),
+                jamHadir = "07:58",
+                lokasi = "Jl. Gatot Subroto, Medan"
             )
         )
     }
