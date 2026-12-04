@@ -14,6 +14,10 @@ object TanggalFormat {
     fun pendek(tgl: LocalDate) =
         "${tgl.dayOfMonth} ${BULAN_PENDEK[tgl.monthValue - 1]} ${tgl.year}"
 
+    // 2026-08-14 -> "14 Agustus 2026" (tanpa nama hari, untuk card logbook)
+    fun panjang(tgl: LocalDate) =
+        "${tgl.dayOfMonth} ${BULAN_PANJANG[tgl.monthValue - 1]} ${tgl.year}"
+
     private val NAMA_HARI = listOf("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
     private val BULAN_PANJANG = listOf(
         "Januari", "Februari", "Maret", "April", "Mei", "Juni",
