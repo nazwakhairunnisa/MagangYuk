@@ -7,6 +7,7 @@ import androidx.room.RoomDatabase
 import com.kel5.magangyuk.data.local.dao.BookmarkDao
 import com.kel5.magangyuk.data.local.dao.DosenDao
 import com.kel5.magangyuk.data.local.dao.LamaranDao
+import com.kel5.magangyuk.data.local.dao.LaporanDao
 import com.kel5.magangyuk.data.local.dao.LogbookDao
 import com.kel5.magangyuk.data.local.dao.LowonganDao
 import com.kel5.magangyuk.data.local.dao.MagangDao
@@ -66,6 +67,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun magangDao(): MagangDao
     abstract fun presensiDao(): PresensiDao
     abstract fun logbookDao(): LogbookDao
+    abstract fun laporanDao(): LaporanDao
 
     companion object {
         // Satu-satunya objek database di seluruh app (singleton)

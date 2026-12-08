@@ -15,7 +15,7 @@ fun validasiTelepon(telepon: String): String? = when {
     else -> null
 }
 
-private fun FileTerpilih.isPdf() =
+fun FileTerpilih.isPdf() =
     mimeType == "application/pdf" || nama.endsWith(".pdf", ignoreCase = true)
 
 private fun FileTerpilih.isGambar() = mimeType?.startsWith("image/") == true
