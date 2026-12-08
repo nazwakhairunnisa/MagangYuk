@@ -6,6 +6,7 @@ import com.kel5.magangyuk.data.local.AppDatabase
 import com.kel5.magangyuk.data.local.DatabaseSeeder
 import com.kel5.magangyuk.data.repository.AuthRepository
 import com.kel5.magangyuk.data.repository.LamaranRepository
+import com.kel5.magangyuk.data.repository.LaporanRepository
 import com.kel5.magangyuk.data.repository.LogbookRepository
 import com.kel5.magangyuk.data.repository.NotifikasiRepository
 import com.kel5.magangyuk.data.session.SessionManager
@@ -82,6 +83,10 @@ class MagangYukApp : Application() {
     }
 
     val locationProvider: LocationProvider by lazy { LocationProvider(this) }
+
+    val laporanRepository: LaporanRepository by lazy {
+        LaporanRepository(database, notifikasiRepository, fileStorage)
+    }
 
     // Splash menunggu tiket ini selesai (join) sebelum mengecek sesi,
     // supaya login pertama tidak gagal karena data belum terisi.

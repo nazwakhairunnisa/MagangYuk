@@ -69,8 +69,15 @@ fun MagangRoute(
         key = "logbook_$mahasiswaId",
         factory = LogbookViewModel.factory(app.magangRepository, app.logbookRepository, mahasiswaId)
     )
+    val laporanViewModel: LaporanViewModel = viewModel(
+        key = "laporan_$mahasiswaId",
+        factory = LaporanViewModel.factory(
+            app.magangRepository, app.laporanRepository, app.fileStorage, mahasiswaId
+        )
+    )
     val state by viewModel.uiState.collectAsState()
     val logbookState by logbookViewModel.uiState.collectAsState()
+    val laporanState by laporanViewModel.uiState.collectAsState()
 
     // Tampilkan pesan sekali, lalu hapus dari state (pola sama dengan PresensiRoute)
     LaunchedEffect(logbookState.pesan) {
@@ -79,12 +86,21 @@ fun MagangRoute(
             logbookViewModel.onPesanDibaca()
         }
     }
+    LaunchedEffect(laporanState.pesan) {
+        laporanState.pesan?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            laporanViewModel.onPesanDibaca()
+        }
+    }
+
 
     MagangScreen(
         state = state,
         logbookState = logbookState,
         logbookActions = logbookViewModel.actions(),
         onPresensiClick = onPresensiClick,
+        laporanState = laporanState,
+        laporanActions = laporanViewModel.actions(),
         modifier = modifier
     )
 }
@@ -95,6 +111,8 @@ fun MagangScreen(
     state: MagangUiState,
     logbookState: LogbookUiState,
     logbookActions: LogbookActions,
+    laporanState: LaporanUiState,
+    laporanActions: LaporanActions,
     onPresensiClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -118,6 +136,8 @@ fun MagangScreen(
                 tabIndex = tabIndex,
                 onTabChange = { tabIndex = it },
                 logbookState = logbookState,
+                laporanState = laporanState,
+                laporanActions = laporanActions,
                 onPresensiClick = onPresensiClick
             )
         }
@@ -129,6 +149,9 @@ fun MagangScreen(
                 onClick = logbookActions.onTambahClick,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
             )
+        }
+        laporanState.form?.let { form ->
+            LaporanFormSheet(form = form, actions = laporanActions)
         }
     }
 
@@ -150,6 +173,8 @@ private fun MagangContent(
     tabIndex: Int,
     onTabChange: (Int) -> Unit,
     logbookState: LogbookUiState,
+    laporanState: LaporanUiState,
+    laporanActions: LaporanActions,
     onPresensiClick: () -> Unit
 ) {
     LazyColumn(
@@ -174,8 +199,9 @@ private fun MagangContent(
 
         when (tabIndex) {
             0 -> logbookItems(logbookState)
+            1 -> laporanItems(laporanState, laporanActions)   // tab Proposal
             else -> item {
-                // Placeholder tab Proposal dan Penilaian, diganti di PR berikutnya
+                // Placeholder tab Penilaian, diganti di PR berikutnya
                 Text(
                     text = "Tab ${TAB_MAGANG[tabIndex]} menyusul di PR berikutnya.",
                     style = MaterialTheme.typography.bodyMedium,
