@@ -75,9 +75,16 @@ fun MagangRoute(
             app.magangRepository, app.laporanRepository, app.fileStorage, mahasiswaId
         )
     )
+    val penilaianViewModel: PenilaianViewModel = viewModel(
+        key = "penilaian_$mahasiswaId",
+        factory = PenilaianViewModel.factory(
+            app.magangRepository, app.penilaianRepository, mahasiswaId
+        )
+    )
     val state by viewModel.uiState.collectAsState()
     val logbookState by logbookViewModel.uiState.collectAsState()
     val laporanState by laporanViewModel.uiState.collectAsState()
+    val penilaianState by penilaianViewModel.uiState.collectAsState()
 
     // Tampilkan pesan sekali, lalu hapus dari state (pola sama dengan PresensiRoute)
     LaunchedEffect(logbookState.pesan) {
@@ -101,6 +108,7 @@ fun MagangRoute(
         onPresensiClick = onPresensiClick,
         laporanState = laporanState,
         laporanActions = laporanViewModel.actions(),
+        penilaianState = penilaianState,
         modifier = modifier
     )
 }
@@ -113,6 +121,7 @@ fun MagangScreen(
     logbookActions: LogbookActions,
     laporanState: LaporanUiState,
     laporanActions: LaporanActions,
+    penilaianState: PenilaianUiState,
     onPresensiClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -138,6 +147,7 @@ fun MagangScreen(
                 logbookState = logbookState,
                 laporanState = laporanState,
                 laporanActions = laporanActions,
+                penilaianState = penilaianState,
                 onPresensiClick = onPresensiClick
             )
         }
@@ -175,6 +185,7 @@ private fun MagangContent(
     logbookState: LogbookUiState,
     laporanState: LaporanUiState,
     laporanActions: LaporanActions,
+    penilaianState: PenilaianUiState,
     onPresensiClick: () -> Unit
 ) {
     LazyColumn(
@@ -200,19 +211,11 @@ private fun MagangContent(
         when (tabIndex) {
             0 -> logbookItems(logbookState)
             1 -> laporanItems(laporanState, laporanActions)   // tab Proposal
-            else -> item {
-                // Placeholder tab Penilaian, diganti di PR berikutnya
-                Text(
-                    text = "Tab ${TAB_MAGANG[tabIndex]} menyusul di PR berikutnya.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = StatusGrayText,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp)
-                )
+            else -> penilaianItems(penilaianState) // tab Penilaian
             }
         }
     }
-}
+
 
 @Composable
 private fun JudulMagang(status: StatusMagang, semester: Int?) {

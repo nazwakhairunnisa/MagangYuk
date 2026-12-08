@@ -10,6 +10,8 @@ import com.kel5.magangyuk.data.local.entity.MahasiswaEntity
 import com.kel5.magangyuk.data.local.entity.MagangEntity
 import com.kel5.magangyuk.data.local.entity.MitraEntity
 import com.kel5.magangyuk.data.local.entity.ModeKerja
+import com.kel5.magangyuk.data.local.entity.PenilaianDosenEntity
+import com.kel5.magangyuk.data.local.entity.PenilaianMitraEntity
 import com.kel5.magangyuk.data.local.entity.PresensiEntity
 import com.kel5.magangyuk.data.local.entity.Role
 import com.kel5.magangyuk.data.local.entity.StatusLamaran
@@ -312,6 +314,24 @@ object DatabaseSeeder {
                 tanggal = today.minusDays(1).toString(),
                 jamHadir = "07:58",
                 lokasi = "Jl. Gatot Subroto, Medan"
+            )
+        )
+
+        // Nilai contoh. Angkanya sama dengan Figma: mitra 88,75, dosen 86 -> akhir 87,65
+        db.penilaianDao().upsertMitra(
+            PenilaianMitraEntity(
+                magangId = idMagang,
+                kedisiplinan = 90, kerjaSama = 88, keterampilan = 92, hasilKerja = 85,
+                catatan = "Mahasiswa menunjukkan etos kerja tinggi dan cepat beradaptasi dengan ritme tim.",
+                tglKirim = sekarang
+            )
+        )
+        db.penilaianDao().upsertDosen(
+            PenilaianDosenEntity(
+                magangId = idMagang,
+                nilaiAkademik = 86,
+                feedback = "Laporan dan logbook rapi. Pertahankan konsistensi dan perdalam analisis.",
+                tglKirim = sekarang
             )
         )
     }

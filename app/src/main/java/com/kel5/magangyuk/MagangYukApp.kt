@@ -24,6 +24,7 @@ import com.kel5.magangyuk.data.repository.TawaranRepository
 import com.kel5.magangyuk.util.FileStorage
 import com.kel5.magangyuk.util.LocationProvider
 import com.kel5.magangyuk.data.repository.PelamarRepository
+import com.kel5.magangyuk.data.repository.PenilaianRepository
 
 // Dijalankan Android satu kali setiap app dimulai, sebelum layar pertama muncul
 class MagangYukApp : Application() {
@@ -86,6 +87,10 @@ class MagangYukApp : Application() {
 
     val laporanRepository: LaporanRepository by lazy {
         LaporanRepository(database, notifikasiRepository, fileStorage)
+    }
+
+    val penilaianRepository: PenilaianRepository by lazy {
+        PenilaianRepository(database.penilaianDao())
     }
 
     // Splash menunggu tiket ini selesai (join) sebelum mengecek sesi,

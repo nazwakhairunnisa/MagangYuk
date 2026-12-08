@@ -15,6 +15,7 @@ import com.kel5.magangyuk.data.local.dao.MahasiswaDao
 import com.kel5.magangyuk.data.local.dao.MitraDao
 import com.kel5.magangyuk.data.local.dao.UserDao
 import com.kel5.magangyuk.data.local.dao.NotifikasiDao
+import com.kel5.magangyuk.data.local.dao.PenilaianDao
 import com.kel5.magangyuk.data.local.dao.PresensiDao
 import com.kel5.magangyuk.data.local.entity.BookmarkEntity
 import com.kel5.magangyuk.data.local.entity.DosenEntity
@@ -68,6 +69,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun presensiDao(): PresensiDao
     abstract fun logbookDao(): LogbookDao
     abstract fun laporanDao(): LaporanDao
+    abstract fun penilaianDao(): PenilaianDao
 
     companion object {
         // Satu-satunya objek database di seluruh app (singleton)
