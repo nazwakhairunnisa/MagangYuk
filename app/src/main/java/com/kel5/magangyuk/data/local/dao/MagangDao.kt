@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import com.kel5.magangyuk.data.local.entity.MagangEntity
+import com.kel5.magangyuk.data.local.entity.StatusReview
 import kotlinx.coroutines.flow.Flow
 
 // Hasil gabungan beberapa tabel untuk layar Magang Saya.
@@ -17,6 +18,20 @@ data class MagangSayaItem(
     val pembimbingLapangan: String,
     val nim: String,                // untuk menghitung semester
     val namaDosen: String?          // null kalau dosen belum ditetapkan
+)
+
+// Hasil gabungan untuk daftar Magang di sisi mitra.
+data class MagangMitraItem(
+    val id: Long,
+    val namaMahasiswa: String,
+    val nim: String,
+    val prodi: String,
+    val posisi: String,
+    val tglMulai: String,
+    val tglSelesai: String,
+    val wajibLaporanMitra: Boolean,
+    val statusLaporanMitra: StatusReview?,
+    val nilaiMitra: Double?
 )
 
 @Dao
@@ -56,4 +71,59 @@ interface MagangDao {
         """
     )
     fun observeMagangSaya(mahasiswaId: Long): Flow<MagangSayaItem?>
+
+    // Semua magang di lowongan milik satu mitra, dengan status laporan dan nilai rata-rata.
+    @Query(
+        """
+        SELECT m.id AS id,
+               mh.nama AS namaMahasiswa,
+               mh.nim AS nim,
+               mh.prodi AS prodi,
+               l.posisi AS posisi,
+               l.tglMulai AS tglMulai,
+               l.tglSelesai AS tglSelesai,
+               l.wajibLaporanMitra AS wajibLaporanMitra,
+               lp.statusMitra AS statusLaporanMitra,
+               (pm.kedisiplinan + pm.kerjaSama + pm.keterampilan + pm.hasilKerja) / 4.0 AS nilaiMitra
+        FROM magang m
+        JOIN lowongan l ON l.id = m.lowonganId
+        JOIN mahasiswa mh ON mh.userId = m.mahasiswaId
+        LEFT JOIN laporan lp ON lp.magangId = m.id
+        LEFT JOIN penilaian_mitra pm ON pm.magangId = m.id
+        WHERE l.mitraId = :mitraId
+        ORDER BY l.tglMulai DESC
+        """
+    )
+    fun observeMagangByMitra(mitraId: Long): Flow<List<MagangMitraItem>>
+
+    @Query(
+        """
+        SELECT m.id AS id,
+               m.mahasiswaId AS mahasiswaId,
+               mh.nama AS namaMahasiswa,
+               mh.nim AS nim,
+               l.posisi AS posisi,
+               l.tglMulai AS tglMulai,
+               l.tglSelesai AS tglSelesai,
+               l.wajibLaporanMitra AS wajibLaporanMitra
+        FROM magang m
+        JOIN lowongan l ON l.id = m.lowonganId
+        JOIN mahasiswa mh ON mh.userId = m.mahasiswaId
+        WHERE m.id = :magangId
+        LIMIT 1
+        """
+    )
+    fun observeDetail(magangId: Long): Flow<MagangDetailItem?>
 }
+
+// Data header halaman Detail Magang (sisi mitra)
+data class MagangDetailItem(
+    val id: Long,
+    val mahasiswaId: Long,          // penerima notifikasi saat laporan direview
+    val namaMahasiswa: String,
+    val nim: String,
+    val posisi: String,
+    val tglMulai: String,
+    val tglSelesai: String,
+    val wajibLaporanMitra: Boolean
+)

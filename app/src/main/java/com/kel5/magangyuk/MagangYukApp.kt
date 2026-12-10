@@ -19,6 +19,8 @@ import com.kel5.magangyuk.data.repository.ProfilRepository
 import com.kel5.magangyuk.data.repository.TawaranRepository
 import com.kel5.magangyuk.util.FileStorage
 import com.kel5.magangyuk.data.repository.PelamarRepository
+import com.kel5.magangyuk.data.repository.MagangDetailRepository
+
 
 // Dijalankan Android satu kali setiap app dimulai, sebelum layar pertama muncul
 class MagangYukApp : Application() {
@@ -67,6 +69,11 @@ class MagangYukApp : Application() {
 
     val magangRepository: MagangRepository by lazy {
         MagangRepository(database.magangDao())
+    }
+
+    // Isi detail satu magang (presensi, logbook, laporan) untuk sisi mitra
+    val magangDetailRepository: MagangDetailRepository by lazy {
+        MagangDetailRepository(database, notifikasiRepository)
     }
 
     // Splash menunggu tiket ini selesai (join) sebelum mengecek sesi,

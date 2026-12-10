@@ -27,6 +27,9 @@ import com.kel5.magangyuk.data.local.entity.PenilaianDosenEntity
 import com.kel5.magangyuk.data.local.entity.PenilaianMitraEntity
 import com.kel5.magangyuk.data.local.entity.PresensiEntity
 import com.kel5.magangyuk.data.local.entity.UserEntity
+import com.kel5.magangyuk.data.local.dao.LaporanDao
+import com.kel5.magangyuk.data.local.dao.LogbookDao
+import com.kel5.magangyuk.data.local.dao.PresensiDao
 
 // Semua tabel (14 Entity) didaftarkan di sini. Room membuat tabelnya dari daftar ini.
 // version = 1: naikkan kalau struktur tabel berubah (lihat catatan di bawah kode).
@@ -62,6 +65,9 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun bookmarkDao(): BookmarkDao
     abstract fun lamaranDao(): LamaranDao
     abstract fun magangDao(): MagangDao
+    abstract fun presensiDao(): PresensiDao
+    abstract fun logbookDao(): LogbookDao
+    abstract fun laporanDao(): LaporanDao
 
     companion object {
         // Satu-satunya objek database di seluruh app (singleton)

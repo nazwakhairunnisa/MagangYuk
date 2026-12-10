@@ -13,6 +13,9 @@ import com.kel5.magangyuk.data.local.entity.StatusLamaran
 import com.kel5.magangyuk.data.local.entity.UserEntity
 import com.kel5.magangyuk.util.PasswordHasher
 import java.time.LocalDate
+import com.kel5.magangyuk.data.local.entity.LaporanEntity
+import com.kel5.magangyuk.data.local.entity.LogbookEntity
+import com.kel5.magangyuk.data.local.entity.PresensiEntity
 
 // Id akun hasil seed, dipakai untuk membuat data contoh lain
 private data class IdAkun(
@@ -275,12 +278,61 @@ object DatabaseSeeder {
                 cvPath = "seed/cv_dummy.pdf"
             )
         )
-        db.magangDao().insert(
+        val idMagang = db.magangDao().insert(
             MagangEntity(
                 lamaranId = idLamaran,
                 mahasiswaId = akun.mhs3,
                 lowonganId = idLowongan,
                 dosenId = akun.dosen
+            )
+        )
+        seedIsiMagang(db, idMagang)
+    }
+
+    // Presensi, logbook, dan laporan contoh untuk satu magang.
+    // Tanggal dihitung dari hari ini dan semuanya berada di dalam periode magang.
+    private suspend fun seedIsiMagang(db: AppDatabase, magangId: Long) {
+        val today = LocalDate.now()
+        val lokasi = "Medan, Sumatera Utara (PT Teknologi Nusantara)"
+
+        // Presensi 4 hari terakhir, sekali per hari
+        val jamHadir = listOf("08:02", "08:00", "08:05", "08:01")
+        for (i in 1..4) {
+            db.presensiDao().insert(
+                PresensiEntity(
+                    magangId = magangId,
+                    tanggal = today.minusDays(i.toLong()).toString(),
+                    jamHadir = jamHadir[i - 1],
+                    lokasi = lokasi
+                )
+            )
+        }
+
+        // Logbook 3 hari terakhir, satu entri per tanggal
+        val kegiatan = listOf(
+            "Riset kompetitor industri edutech dan analisis strategi penetapan harga pasar untuk program B2B serta menyiapkan ringkasan presentasi tim.",
+            "Penyusunan proposal penawaran kemitraan B2B untuk program akselerasi.",
+            "Briefing mingguan bersama supervisor divisi bisnis dan evaluasi leads."
+        )
+        for (i in 1..3) {
+            db.logbookDao().insert(
+                LogbookEntity(
+                    magangId = magangId,
+                    tanggal = today.minusDays(i.toLong()).toString(),
+                    deskripsi = kegiatan[i - 1],
+                    jamMasuk = "08:00",
+                    jamKeluar = "17:00"
+                )
+            )
+        }
+
+        // Laporan akhir, status review dosen dan mitra masih Menunggu (nilai bawaan)
+        db.laporanDao().simpan(
+            LaporanEntity(
+                magangId = magangId,
+                judul = "Laporan Akhir Magang",
+                filePath = "seed/laporan_dummy.pdf",   // file dummy, belum ada isinya
+                tglUnggah = System.currentTimeMillis()
             )
         )
     }
