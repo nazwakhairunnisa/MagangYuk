@@ -1,5 +1,7 @@
 package com.kel5.magangyuk.data.local
 
+import android.util.Log
+import androidx.room.withTransaction
 import com.kel5.magangyuk.data.local.entity.DosenEntity
 import com.kel5.magangyuk.data.local.entity.JenisLowongan
 import com.kel5.magangyuk.data.local.entity.LamaranEntity
@@ -8,6 +10,9 @@ import com.kel5.magangyuk.data.local.entity.MahasiswaEntity
 import com.kel5.magangyuk.data.local.entity.MagangEntity
 import com.kel5.magangyuk.data.local.entity.MitraEntity
 import com.kel5.magangyuk.data.local.entity.ModeKerja
+import com.kel5.magangyuk.data.local.entity.PenilaianDosenEntity
+import com.kel5.magangyuk.data.local.entity.PenilaianMitraEntity
+import com.kel5.magangyuk.data.local.entity.PresensiEntity
 import com.kel5.magangyuk.data.local.entity.Role
 import com.kel5.magangyuk.data.local.entity.StatusLamaran
 import com.kel5.magangyuk.data.local.entity.UserEntity
@@ -15,7 +20,7 @@ import com.kel5.magangyuk.util.PasswordHasher
 import java.time.LocalDate
 import com.kel5.magangyuk.data.local.entity.LaporanEntity
 import com.kel5.magangyuk.data.local.entity.LogbookEntity
-import com.kel5.magangyuk.data.local.entity.PresensiEntity
+import kotlin.coroutines.cancellation.CancellationException
 
 // Id akun hasil seed, dipakai untuk membuat data contoh lain
 private data class IdAkun(
@@ -31,12 +36,21 @@ object DatabaseSeeder {
 
     // suspend = harus dipanggil dari coroutine (akses database tidak boleh di thread utama)
     suspend fun seedIfEmpty(db: AppDatabase) {
-        if (db.userDao().count() > 0) return
+        val jumlah = db.userDao().count()
+        if (jumlah > 0) return
 
-        val akun = seedAkun(db)
-        val lowonganIds = seedLowongan(db, akun.mitra1, akun.mitra2)
-        seedLamaran(db, akun, lowonganIds)
-        seedMagang(db, akun)
+        try {
+            db.withTransaction {
+                val akun = seedAkun(db)
+                val lowonganIds = seedLowongan(db, akun.mitra1, akun.mitra2)
+                seedLamaran(db, akun, lowonganIds)
+                seedMagang(db, akun)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e("DatabaseSeeder", "Seed gagal", e)
+        }
     }
 
     private suspend fun seedAkun(db: AppDatabase): IdAkun {
@@ -286,11 +300,31 @@ object DatabaseSeeder {
                 dosenId = akun.dosen
             )
         )
+
         seedIsiMagang(db, idMagang)
+
+        // Nilai contoh. Angkanya sama dengan Figma: mitra 88,75, dosen 86 -> akhir 87,65
+        db.penilaianDao().upsertMitra(
+            PenilaianMitraEntity(
+                magangId = idMagang,
+                kedisiplinan = 90, kerjaSama = 88, keterampilan = 92, hasilKerja = 85,
+                catatan = "Mahasiswa menunjukkan etos kerja tinggi dan cepat beradaptasi dengan ritme tim.",
+                tglKirim = sekarang
+            )
+        )
+        db.penilaianDao().upsertDosen(
+            PenilaianDosenEntity(
+                magangId = idMagang,
+                nilaiAkademik = 86,
+                feedback = "Laporan dan logbook rapi. Pertahankan konsistensi dan perdalam analisis.",
+                tglKirim = sekarang
+            )
+        )
     }
 
     // Presensi, logbook, dan laporan contoh untuk satu magang.
     // Tanggal dihitung dari hari ini dan semuanya berada di dalam periode magang.
+    // Presensi hanya sampai kemarin, supaya tombol presensi hari ini tetap bisa dites.
     private suspend fun seedIsiMagang(db: AppDatabase, magangId: Long) {
         val today = LocalDate.now()
         val lokasi = "Medan, Sumatera Utara (PT Teknologi Nusantara)"
@@ -327,7 +361,7 @@ object DatabaseSeeder {
         }
 
         // Laporan akhir, status review dosen dan mitra masih Menunggu (nilai bawaan)
-        db.laporanDao().simpan(
+        db.laporanDao().insert(
             LaporanEntity(
                 magangId = magangId,
                 judul = "Laporan Akhir Magang",

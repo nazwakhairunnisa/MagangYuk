@@ -14,6 +14,22 @@ object TanggalFormat {
     fun pendek(tgl: LocalDate) =
         "${tgl.dayOfMonth} ${BULAN_PENDEK[tgl.monthValue - 1]} ${tgl.year}"
 
+    // 2026-08-14 -> "14 Agustus 2026" (tanpa nama hari, untuk card logbook)
+    fun panjang(tgl: LocalDate) =
+        "${tgl.dayOfMonth} ${BULAN_PANJANG[tgl.monthValue - 1]} ${tgl.year}"
+
+    private val NAMA_HARI = listOf("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
+    private val BULAN_PANJANG = listOf(
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    )
+
+    // 2026-08-13 -> "Kamis, 13 Agustus 2026"
+    // dayOfWeek.value: Senin = 1 ... Minggu = 7, jadi dikurangi 1 untuk jadi index list
+    fun lengkap(tgl: LocalDate) =
+        "${NAMA_HARI[tgl.dayOfWeek.value - 1]}, ${tgl.dayOfMonth} " +
+                "${BULAN_PANJANG[tgl.monthValue - 1]} ${tgl.year}"
+
     // Satu tahun: "1 Agt - 30 Sep 2026". Beda tahun: "1 Des 2026 - 28 Feb 2027"
     fun rentang(mulai: LocalDate, selesai: LocalDate): String {
         val awal = if (mulai.year == selesai.year) {

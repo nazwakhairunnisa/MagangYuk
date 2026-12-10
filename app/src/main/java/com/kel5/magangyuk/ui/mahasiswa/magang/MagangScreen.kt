@@ -43,35 +43,92 @@ import com.kel5.magangyuk.ui.common.ChipTone
 import com.kel5.magangyuk.ui.common.EmptyState
 import com.kel5.magangyuk.ui.common.SegmentedToggle
 import com.kel5.magangyuk.ui.common.StatusChip
+import com.kel5.magangyuk.ui.navigation.LocalUserId
 import com.kel5.magangyuk.ui.theme.*
 import com.kel5.magangyuk.util.StatusMagang
+import android.widget.Toast
+import androidx.compose.runtime.LaunchedEffect
+import com.kel5.magangyuk.ui.common.AddFab
 
 private val TAB_MAGANG = listOf("Logbook", "Proposal", "Penilaian")
 
 @Composable
-fun MagangRoute(modifier: Modifier = Modifier) {
-    val app = LocalContext.current.applicationContext as MagangYukApp
-
-    val session by app.sessionManager.session.collectAsState(initial = null)
-    val mahasiswaId = session?.userId ?: return
+fun MagangRoute(
+    onPresensiClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val app = context.applicationContext as MagangYukApp
+    val mahasiswaId = LocalUserId.current
 
     val viewModel: MagangViewModel = viewModel(
         key = "magang_$mahasiswaId",
         factory = MagangViewModel.factory(app.magangRepository, mahasiswaId)
     )
+    val logbookViewModel: LogbookViewModel = viewModel(
+        key = "logbook_$mahasiswaId",
+        factory = LogbookViewModel.factory(app.magangRepository, app.logbookRepository, mahasiswaId)
+    )
+    val laporanViewModel: LaporanViewModel = viewModel(
+        key = "laporan_$mahasiswaId",
+        factory = LaporanViewModel.factory(
+            app.magangRepository, app.laporanRepository, app.fileStorage, mahasiswaId
+        )
+    )
+    val penilaianViewModel: PenilaianViewModel = viewModel(
+        key = "penilaian_$mahasiswaId",
+        factory = PenilaianViewModel.factory(
+            app.magangRepository, app.penilaianRepository, mahasiswaId
+        )
+    )
     val state by viewModel.uiState.collectAsState()
+    val logbookState by logbookViewModel.uiState.collectAsState()
+    val laporanState by laporanViewModel.uiState.collectAsState()
+    val penilaianState by penilaianViewModel.uiState.collectAsState()
 
-    MagangScreen(state = state, modifier = modifier)
+    // Tampilkan pesan sekali, lalu hapus dari state (pola sama dengan PresensiRoute)
+    LaunchedEffect(logbookState.pesan) {
+        logbookState.pesan?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            logbookViewModel.onPesanDibaca()
+        }
+    }
+    LaunchedEffect(laporanState.pesan) {
+        laporanState.pesan?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            laporanViewModel.onPesanDibaca()
+        }
+    }
+
+
+    MagangScreen(
+        state = state,
+        logbookState = logbookState,
+        logbookActions = logbookViewModel.actions(),
+        onPresensiClick = onPresensiClick,
+        laporanState = laporanState,
+        laporanActions = laporanViewModel.actions(),
+        penilaianState = penilaianState,
+        modifier = modifier
+    )
 }
 
 // Stateless: hanya menggambar state yang diberikan
 @Composable
 fun MagangScreen(
     state: MagangUiState,
+    logbookState: LogbookUiState,
+    logbookActions: LogbookActions,
+    laporanState: LaporanUiState,
+    laporanActions: LaporanActions,
+    penilaianState: PenilaianUiState,
+    onPresensiClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val magang = state.magang
-    // Box supaya nanti FAB "Tambah Logbook" bisa ditempel di pojok kanan bawah
+    // rememberSaveable: tab yang dipilih tidak hilang saat layar diputar
+    var tabIndex by rememberSaveable { mutableStateOf(0) }
+
     Box(modifier = modifier.fillMaxSize().background(CreamLight)) {
         when {
             state.memuat -> CircularProgressIndicator(
@@ -82,51 +139,83 @@ fun MagangScreen(
                 icon = Icons.Default.Work,
                 text = "Belum ada magang aktif. Cek status lamaranmu."
             )
-            else -> MagangContent(magang = magang, presensi = state.presensiHariIni)
+            else -> MagangContent(
+                magang = magang,
+                presensi = state.presensiHariIni,
+                tabIndex = tabIndex,
+                onTabChange = { tabIndex = it },
+                logbookState = logbookState,
+                laporanState = laporanState,
+                laporanActions = laporanActions,
+                penilaianState = penilaianState,
+                onPresensiClick = onPresensiClick
+            )
         }
+
+        // FAB hanya di tab Logbook dan saat magang Aktif Berjalan
+        if (magang != null && tabIndex == 0 && logbookState.bisaUbah) {
+            AddFab(
+                text = "Tambah Logbook",
+                onClick = logbookActions.onTambahClick,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
+            )
+        }
+        laporanState.form?.let { form ->
+            LaporanFormSheet(form = form, actions = laporanActions)
+        }
+    }
+
+    // Sheet muncul selama form != null
+    logbookState.form?.let { form ->
+        LogbookFormSheet(
+            form = form,
+            mulai = logbookState.mulai,
+            selesai = logbookState.selesai,
+            actions = logbookActions
+        )
     }
 }
 
 @Composable
 private fun MagangContent(
     magang: MagangUi,
-    presensi: PresensiHariIniUi
+    presensi: PresensiHariIniUi,
+    tabIndex: Int,
+    onTabChange: (Int) -> Unit,
+    logbookState: LogbookUiState,
+    laporanState: LaporanUiState,
+    laporanActions: LaporanActions,
+    penilaianState: PenilaianUiState,
+    onPresensiClick: () -> Unit
 ) {
-    // rememberSaveable: tab yang dipilih tidak hilang saat layar diputar
-    var tabIndex by rememberSaveable { mutableStateOf(0) }
-
     LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 24.dp),
+        // bottom 88dp: ruang kosong supaya card terakhir tidak tertutup FAB
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item { JudulMagang(magang.status, magang.semester) }
         item { KartuPosisi(magang) }
 
         if (magang.status == StatusMagang.AKTIF_BERJALAN) {
-            item { KartuPresensi(presensi) }
+            item { KartuPresensi(presensi, onPresensiClick) }
         }
 
         item {
             SegmentedToggle(
                 options = TAB_MAGANG,
                 selectedIndex = tabIndex,
-                onSelect = { tabIndex = it }
+                onSelect = onTabChange
             )
         }
 
-        // Isi tab. Sementara placeholder, diganti di PR berikutnya.
-        item {
-            val nama = TAB_MAGANG[tabIndex]
-            Text(
-                text = "Tab $nama menyusul di PR berikutnya.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = StatusGrayText,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp)
-            )
+        when (tabIndex) {
+            0 -> logbookItems(logbookState)
+            1 -> laporanItems(laporanState, laporanActions)   // tab Proposal
+            else -> penilaianItems(penilaianState) // tab Penilaian
+            }
         }
     }
-}
+
 
 @Composable
 private fun JudulMagang(status: StatusMagang, semester: Int?) {
@@ -222,12 +311,12 @@ private fun BarisInfo(label: String, isi: String) {
 }
 
 @Composable
-private fun KartuPresensi(presensi: PresensiHariIniUi) {
-    // Merah kalau belum absen, hijau kalau sudah
+private fun KartuPresensi(presensi: PresensiHariIniUi, onClick: () -> Unit) {
     val bgIkon = if (presensi.sudahHadir) StatusGreenBg else StatusRedBg
     val warnaIkon = if (presensi.sudahHadir) StatusGreenText else StatusRedText
 
     Card(
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = White),

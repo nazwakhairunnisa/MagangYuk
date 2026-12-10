@@ -34,6 +34,24 @@ data class MagangMitraItem(
     val nilaiMitra: Double?
 )
 
+// Data header halaman Detail Magang (sisi mitra)
+data class MagangDetailItem(
+    val id: Long,
+    val mahasiswaId: Long,          // penerima notifikasi saat laporan direview
+    val namaMahasiswa: String,
+    val nim: String,
+    val posisi: String,
+    val tglMulai: String,
+    val tglSelesai: String,
+    val wajibLaporanMitra: Boolean
+)
+
+// Periode magang saja, dipakai untuk memvalidasi presensi
+data class PeriodeMagang(
+    val tglMulai: String,
+    val tglSelesai: String
+)
+
 @Dao
 interface MagangDao {
 
@@ -114,16 +132,14 @@ interface MagangDao {
         """
     )
     fun observeDetail(magangId: Long): Flow<MagangDetailItem?>
-}
 
-// Data header halaman Detail Magang (sisi mitra)
-data class MagangDetailItem(
-    val id: Long,
-    val mahasiswaId: Long,          // penerima notifikasi saat laporan direview
-    val namaMahasiswa: String,
-    val nim: String,
-    val posisi: String,
-    val tglMulai: String,
-    val tglSelesai: String,
-    val wajibLaporanMitra: Boolean
-)
+    @Query(
+        """
+        SELECT l.tglMulai AS tglMulai, l.tglSelesai AS tglSelesai
+        FROM magang m
+        JOIN lowongan l ON l.id = m.lowonganId
+        WHERE m.id = :magangId
+        """
+    )
+    suspend fun getPeriode(magangId: Long): PeriodeMagang?
+}
