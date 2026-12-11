@@ -13,9 +13,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.kel5.magangyuk.data.local.entity.PresensiEntity
 import com.kel5.magangyuk.ui.common.ChipTone
 import com.kel5.magangyuk.ui.common.EmptyState
@@ -46,13 +47,13 @@ fun TabPresensi(presensi: List<PresensiEntity>) {
     val terlambat = presensi.count { isTerlambat(it.jamHadir) }
     val tepatWaktu = presensi.size - terlambat
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // Kotak statistik: Tepat Waktu | Terlambat
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        // Satu kartu putih, dua kolom: Tepat Waktu | Terlambat (disorot krem)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(White, RoundedCornerShape(16.dp))
-                .padding(horizontal = 12.dp, vertical = 12.dp),
+                .padding(horizontal = 10.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             StatItem(label = "Tepat Waktu", value = tepatWaktu, background = Color.Transparent)
@@ -95,19 +96,19 @@ private fun RowScope.StatItem(label: String, value: Int, background: Color) {
         modifier = Modifier
             .weight(1f)
             .background(background, RoundedCornerShape(12.dp))
-            .padding(vertical = 10.dp),
+            .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,   // 12sp, lebih kecil dari sebelumnya
             color = StatusGrayText,
             textAlign = TextAlign.Center
         )
         Text(
             text = value.toString(),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,  // 16sp, tidak lagi 22sp
             fontWeight = FontWeight.Bold,
             color = Navy
         )
@@ -120,8 +121,8 @@ private fun PresensiCard(item: PresensiEntity) {
         modifier = Modifier
             .fillMaxWidth()
             .background(White, RoundedCornerShape(16.dp))
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+            .padding(15.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -133,15 +134,15 @@ private fun PresensiCard(item: PresensiEntity) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = Icons.Default.CheckCircle,
+                    imageVector = Icons.Outlined.CheckCircle,
                     contentDescription = null,
                     tint = Navy,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = formatTanggal(item.tanggal),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,   // 16sp
                     fontWeight = FontWeight.Bold,
                     color = Navy
                 )
@@ -154,19 +155,19 @@ private fun PresensiCard(item: PresensiEntity) {
             modifier = Modifier
                 .fillMaxWidth()
                 .background(CreamLight, RoundedCornerShape(10.dp))
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = Icons.Default.AccessTime,
                 contentDescription = null,
                 tint = Navy,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(18.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "Hadir: ${item.jamHadir}",
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,   // 14sp
                 fontWeight = FontWeight.SemiBold,
                 color = Navy
             )

@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.kel5.magangyuk.data.local.entity.LogbookEntity
 import com.kel5.magangyuk.ui.common.EmptyState
 import com.kel5.magangyuk.ui.common.InfoTag
@@ -97,8 +98,8 @@ private fun LogbookCard(item: LogbookEntity) {
         modifier = Modifier
             .fillMaxWidth()
             .background(White, RoundedCornerShape(16.dp))
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+            .padding(16.dp),                       // sebelumnya 14.dp
+        verticalArrangement = Arrangement.spacedBy(12.dp)   // sebelumnya 10.dp
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -111,7 +112,7 @@ private fun LogbookCard(item: LogbookEntity) {
             ) {
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
+                        .size(36.dp)               // sebelumnya 32.dp
                         .background(GrayCream, RoundedCornerShape(10.dp)),
                     contentAlignment = Alignment.Center
                 ) {
@@ -119,13 +120,13 @@ private fun LogbookCard(item: LogbookEntity) {
                         imageVector = Icons.Default.DateRange,
                         contentDescription = null,
                         tint = Navy,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                 }
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = formatTanggalLogbook(item.tanggal),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,   // 16sp
                     fontWeight = FontWeight.Bold,
                     color = Navy
                 )
@@ -140,6 +141,7 @@ private fun LogbookCard(item: LogbookEntity) {
         Text(
             text = item.deskripsi,
             style = MaterialTheme.typography.bodyMedium,
+            lineHeight = 22.sp,                    // jarak antar baris lebih lega
             color = Navy
         )
     }

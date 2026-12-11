@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import android.widget.Toast
 import com.kel5.magangyuk.util.BerkasHelper
@@ -199,7 +200,7 @@ private fun KartuInfoMagang(detail: MagangDetailItem) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            InitialAvatar(name = detail.namaMahasiswa, size = 48.dp)
+            InitialAvatar(name = detail.namaMahasiswa, size = 56.dp)   // sebelumnya 48.dp
             Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(
                     text = detail.namaMahasiswa,
@@ -231,11 +232,13 @@ private fun KartuInfoMagang(detail: MagangDetailItem) {
             Text(
                 text = "Posisi: ${detail.posisi}",
                 style = MaterialTheme.typography.bodySmall,
+                fontSize = 13.sp,   // sebelumnya 12sp
                 color = Navy
             )
             Text(
                 text = "Periode: ${formatPeriode(mulai, selesai)}",
                 style = MaterialTheme.typography.bodySmall,
+                fontSize = 13.sp,   // sebelumnya 12sp
                 color = Navy
             )
         }
