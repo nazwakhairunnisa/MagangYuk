@@ -91,7 +91,7 @@ class MagangYukApp : Application() {
     }
 
     val penilaianRepository: PenilaianRepository by lazy {
-        PenilaianRepository(database.penilaianDao())
+        PenilaianRepository(database.penilaianDao(), database.magangDao(), notifikasiRepository)
     }
 
     // Isi detail satu magang (presensi, logbook, laporan) untuk sisi mitra

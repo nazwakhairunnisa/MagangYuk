@@ -60,7 +60,8 @@ fun TabLaporan(
     onLihat: (String) -> Unit,
     onSetujuiClick: () -> Unit,   // membuka popup Setujui
     onRevisiClick: () -> Unit,    // membuka popup Revisi (catatan diisi di popup)
-    onBeriNilai: () -> Unit
+    onBeriNilai: () -> Unit,
+    sudahDinilai: Boolean = false   // true -> tombol jadi "Edit Nilai"
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         KartuLaporan(
@@ -71,7 +72,7 @@ fun TabLaporan(
             onRevisiClick = onRevisiClick
         )
         // Tombol nilai tidak bergantung status laporan (keputusan desain nomor 2)
-        KartuBeriNilai(enabled = bisaBeriNilai, onClick = onBeriNilai)
+        KartuBeriNilai(enabled = bisaBeriNilai, sudahDinilai = sudahDinilai, onClick = onBeriNilai)
     }
 }
 
@@ -278,7 +279,7 @@ private fun IsiLaporan(
 }
 
 @Composable
-private fun KartuBeriNilai(enabled: Boolean, onClick: () -> Unit) {
+private fun KartuBeriNilai(enabled: Boolean, sudahDinilai: Boolean, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -316,7 +317,7 @@ private fun KartuBeriNilai(enabled: Boolean, onClick: () -> Unit) {
         ) {
             Icon(Icons.Default.AssignmentTurnedIn, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Beri Nilai Mahasiswa")
+            Text(if (sudahDinilai) "Edit Nilai" else "Beri Nilai Mahasiswa")
         }
     }
 }

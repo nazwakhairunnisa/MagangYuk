@@ -1,5 +1,6 @@
 package com.kel5.magangyuk.ui.mitra.magang
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -33,10 +36,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import android.widget.Toast
-import com.kel5.magangyuk.util.BerkasHelper
 import com.kel5.magangyuk.MagangYukApp
 import com.kel5.magangyuk.data.local.dao.MagangDetailItem
+import com.kel5.magangyuk.data.repository.HasilReview
 import com.kel5.magangyuk.ui.common.ChipTone
 import com.kel5.magangyuk.ui.common.InitialAvatar
 import com.kel5.magangyuk.ui.common.SegmentedToggle
@@ -46,12 +48,10 @@ import com.kel5.magangyuk.ui.theme.CreamYellow
 import com.kel5.magangyuk.ui.theme.Navy
 import com.kel5.magangyuk.ui.theme.StatusGrayText
 import com.kel5.magangyuk.ui.theme.White
+import com.kel5.magangyuk.util.BerkasHelper
 import com.kel5.magangyuk.util.StatusMagang
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import com.kel5.magangyuk.data.repository.HasilReview
 
 private val TABS = listOf("Presensi", "Logbook", "Laporan")
 
@@ -71,9 +71,15 @@ fun DetailMagangScreen(
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val context = LocalContext.current
 
+    // Mengamati nilai mitra untuk magang ini. null = belum dinilai
+    val nilaiMitra by remember(magangId) {
+        app.penilaianRepository.observeMitra(magangId)
+    }.collectAsState(initial = null)
+
     // true = popup terbuka
     var dialogSetujui by remember { mutableStateOf(false) }
     var dialogRevisi by remember { mutableStateOf(false) }
+    var sheetNilai by remember { mutableStateOf(false) }
 
     fun tampilPesan(pesan: String) =
         Toast.makeText(context, pesan, Toast.LENGTH_SHORT).show()
@@ -99,6 +105,14 @@ fun DetailMagangScreen(
                 dialogRevisi = false
                 viewModel.revisi(catatan) { tampilPesan(pesanReview(it, "Permintaan revisi terkirim")) }
             }
+        )
+    }
+
+    // Popup form nilai mitra
+    if (sheetNilai) {
+        FormNilaiMitraSheet(
+            magangId = magangId,
+            onDismiss = { sheetNilai = false }
         )
     }
 
@@ -148,8 +162,8 @@ fun DetailMagangScreen(
                         },
                         onSetujuiClick = { dialogSetujui = true },
                         onRevisiClick = { dialogRevisi = true },
-                        onBeriNilai = { }   // dikerjakan bersama popup form nilai
-                    )
+                        onBeriNilai = { sheetNilai = true },
+                        sudahDinilai = nilaiMitra != null)
                 }
             }
         }
@@ -200,7 +214,7 @@ private fun KartuInfoMagang(detail: MagangDetailItem) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            InitialAvatar(name = detail.namaMahasiswa, size = 56.dp)   // sebelumnya 48.dp
+            InitialAvatar(name = detail.namaMahasiswa, size = 56.dp)
             Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(
                     text = detail.namaMahasiswa,
@@ -232,13 +246,13 @@ private fun KartuInfoMagang(detail: MagangDetailItem) {
             Text(
                 text = "Posisi: ${detail.posisi}",
                 style = MaterialTheme.typography.bodySmall,
-                fontSize = 13.sp,   // sebelumnya 12sp
+                fontSize = 13.sp,
                 color = Navy
             )
             Text(
                 text = "Periode: ${formatPeriode(mulai, selesai)}",
                 style = MaterialTheme.typography.bodySmall,
-                fontSize = 13.sp,   // sebelumnya 12sp
+                fontSize = 13.sp,
                 color = Navy
             )
         }
