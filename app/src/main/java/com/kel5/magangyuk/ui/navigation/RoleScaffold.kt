@@ -45,6 +45,7 @@ import com.kel5.magangyuk.ui.profil.ProfilRoute
 import com.kel5.magangyuk.ui.theme.CreamLight
 import com.kel5.magangyuk.util.NotifikasiTap
 import kotlinx.coroutines.flow.first
+import com.kel5.magangyuk.ui.mitra.magang.MagangRoutes
 
 // OptIn: WindowInsets.isImeVisible masih ditandai experimental oleh Compose
 @OptIn(ExperimentalLayoutApi::class)
@@ -181,6 +182,7 @@ private fun hidesAppHeader(route: String?): Boolean {
         Routes.PROFIL,
         Routes.Mahasiswa.PRESENSI,
         PelamarRoutes.DETAIL.substringBefore("/{"),
+        MagangRoutes.DETAIL.substringBefore("/{"),
         Routes.Mahasiswa.DETAIL_LOWONGAN.substringBefore("/{"),
         Routes.Mahasiswa.FORM_LAMARAN.substringBefore("/{")
     )
