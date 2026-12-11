@@ -142,4 +142,7 @@ interface MagangDao {
         """
     )
     suspend fun getPeriode(magangId: Long): PeriodeMagang?
+
+    @Query("SELECT mahasiswaId FROM magang WHERE id = :magangId")
+    suspend fun getMahasiswaId(magangId: Long): Long?
 }
