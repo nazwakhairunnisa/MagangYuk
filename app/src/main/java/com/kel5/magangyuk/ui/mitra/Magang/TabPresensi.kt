@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,7 +22,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kel5.magangyuk.data.local.entity.PresensiEntity
 import com.kel5.magangyuk.ui.common.ChipTone
@@ -33,12 +36,29 @@ import com.kel5.magangyuk.ui.theme.Navy
 import com.kel5.magangyuk.ui.theme.StatusGrayText
 import com.kel5.magangyuk.ui.theme.White
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
 fun TabPresensi(presensi: List<PresensiEntity>) {
+    // Dihitung ulang setiap daftar berubah. Tidak disimpan di database.
+    val terlambat = presensi.count { isTerlambat(it.jamHadir) }
+    val tepatWaktu = presensi.size - terlambat
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Kotak statistik: Tepat Waktu | Terlambat
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(White, RoundedCornerShape(16.dp))
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            StatItem(label = "Tepat Waktu", value = tepatWaktu, background = Color.Transparent)
+            StatItem(label = "Terlambat", value = terlambat, background = CreamLight)
+        }
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -65,6 +85,32 @@ fun TabPresensi(presensi: List<PresensiEntity>) {
         } else {
             presensi.forEach { PresensiCard(it) }
         }
+    }
+}
+
+// Satu kolom statistik. RowScope supaya bisa pakai weight(1f) (lebar dibagi rata).
+@Composable
+private fun RowScope.StatItem(label: String, value: Int, background: Color) {
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .background(background, RoundedCornerShape(12.dp))
+            .padding(vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = StatusGrayText,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = value.toString(),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = Navy
+        )
     }
 }
 
@@ -149,3 +195,14 @@ private fun formatTanggal(tanggal: String): String =
         LocalDate.parse(tanggal)
             .format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale("id", "ID")))
     }.getOrDefault(tanggal)
+
+// Batas tepat waktu: jam 08:00 ke bawah = tepat waktu, lewat dari itu = terlambat
+private val BATAS_TEPAT_WAKTU = LocalTime.of(8, 0)
+
+// Menghitung dari jamHadir saja, jadi tabel presensi tidak perlu diubah.
+// replace('.', ':') supaya format "08.02" maupun "08:02" sama-sama terbaca.
+// Kalau format jam tidak terbaca, dianggap tidak terlambat (aman, tidak crash).
+internal fun isTerlambat(jamHadir: String): Boolean =
+    runCatching {
+        LocalTime.parse(jamHadir.trim().replace('.', ':')).isAfter(BATAS_TEPAT_WAKTU)
+    }.getOrDefault(false)
