@@ -32,6 +32,7 @@ import com.kel5.magangyuk.data.local.entity.PenilaianMitraEntity
 import com.kel5.magangyuk.data.local.entity.PresensiEntity
 import com.kel5.magangyuk.data.local.entity.UserEntity
 
+
 // Semua tabel (14 Entity) didaftarkan di sini. Room membuat tabelnya dari daftar ini.
 // version = 1: naikkan kalau struktur tabel berubah (lihat catatan di bawah kode).
 @Database(

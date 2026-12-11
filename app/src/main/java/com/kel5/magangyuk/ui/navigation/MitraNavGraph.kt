@@ -18,6 +18,11 @@ import com.kel5.magangyuk.ui.mitra.lowongan.LowonganRoutes
 import com.kel5.magangyuk.ui.mitra.pelamar.PelamarScreen
 import com.kel5.magangyuk.ui.mitra.pelamar.DetailPelamarScreen
 import com.kel5.magangyuk.ui.mitra.pelamar.PelamarRoutes
+import com.kel5.magangyuk.ui.mitra.magang.MagangMitraScreen
+import com.kel5.magangyuk.ui.mitra.magang.MagangMitraViewModel
+import com.kel5.magangyuk.ui.mitra.magang.MagangMitraViewModelFactory
+import com.kel5.magangyuk.ui.mitra.magang.DetailMagangScreen
+import com.kel5.magangyuk.ui.mitra.magang.MagangRoutes
 
 fun NavGraphBuilder.mitraGraph(navController: NavController) {
     composable(Routes.Mitra.BERANDA) { PlaceholderScreen("Beranda Mitra") }
@@ -60,5 +65,23 @@ fun NavGraphBuilder.mitraGraph(navController: NavController) {
             onBack = { navController.popBackStack() }
         )
     }
-    composable(Routes.Mitra.MAGANG) { PlaceholderScreen("Magang Mitra") }
+    composable(Routes.Mitra.MAGANG) {
+        val app = LocalContext.current.applicationContext as MagangYukApp
+        val viewModel: MagangMitraViewModel = viewModel(factory = MagangMitraViewModelFactory(app))
+        MagangMitraScreen(
+            viewModel = viewModel,
+            onDetail = { id -> navController.navigate(MagangRoutes.detail(id)) }
+        )
+    }
+
+    composable(
+        route = MagangRoutes.DETAIL,
+        arguments = listOf(navArgument("id") { type = NavType.LongType })
+    ) { entry ->
+        val id = entry.arguments?.getLong("id") ?: 0L
+        DetailMagangScreen(
+            magangId = id,
+            onBack = { navController.popBackStack() }
+        )
+    }
 }

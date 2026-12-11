@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import com.kel5.magangyuk.data.local.entity.LaporanEntity
+import com.kel5.magangyuk.data.local.entity.StatusReview
 import kotlinx.coroutines.flow.Flow
 
 // "Konteks" = info tentang magang yang dibutuhkan tab Laporan, tapi tidak ada di tabel laporan.
@@ -60,4 +61,12 @@ interface LaporanDao {
     // Unggah ulang = update baris yang sama (index unik magangId)
     @Update
     suspend fun update(laporan: LaporanEntity)
+
+    // Review dari mitra (Setujui / Revisi), dipakai di Detail Magang sisi mitra
+    @Query("UPDATE laporan SET statusMitra = :status, catatanMitra = :catatan WHERE magangId = :magangId")
+    suspend fun updateReviewMitra(magangId: Long, status: StatusReview, catatan: String?)
+
+    // Review dari dosen, dipakai nanti di sisi Dosen
+    @Query("UPDATE laporan SET statusDosen = :status, catatanDosen = :catatan WHERE magangId = :magangId")
+    suspend fun updateReviewDosen(magangId: Long, status: StatusReview, catatan: String?)
 }
