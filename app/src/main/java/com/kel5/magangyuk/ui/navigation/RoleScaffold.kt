@@ -190,7 +190,7 @@ private fun hidesAppHeader(route: String?): Boolean {
 }
 
 // Pindah ke satu menu navbar. Dipakai tap navbar dan ketuk notifikasi.
-private fun NavController.navigateToTab(route: String) {
+internal fun NavController.navigateToTab(route: String) {
     // Notifikasi dan Profil adalah layar sementara dari header, bukan bagian menu mana pun.
     // Dibuang dulu TANPA saveState, supaya tidak ikut tersimpan lalu muncul lagi saat menu dibuka.
     popBackStack(Routes.NOTIFIKASI, inclusive = true)
