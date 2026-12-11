@@ -27,7 +27,7 @@ class MagangDetailRepository(
         magangDao.observeDetail(magangId)
 
     fun observePresensi(magangId: Long): Flow<List<PresensiEntity>> =
-        presensiDao.observeByMagang(magangId)
+        presensiDao.observeRiwayat(magangId)
 
     fun observeLogbook(magangId: Long): Flow<List<LogbookEntity>> =
         logbookDao.observeByMagang(magangId)
