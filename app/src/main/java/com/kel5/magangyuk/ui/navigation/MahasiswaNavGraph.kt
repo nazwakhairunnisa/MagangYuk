@@ -5,6 +5,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.kel5.magangyuk.ui.mahasiswa.beranda.BerandaRoute
 import com.kel5.magangyuk.ui.mahasiswa.lamaran.FormLamaranRoute
 import com.kel5.magangyuk.ui.mahasiswa.lamaran.LamaranRoute
 import com.kel5.magangyuk.ui.mahasiswa.lowongan.DetailLowonganRoute
@@ -13,7 +14,14 @@ import com.kel5.magangyuk.ui.mahasiswa.magang.MagangRoute
 import com.kel5.magangyuk.ui.mahasiswa.presensi.PresensiRoute
 
 fun NavGraphBuilder.mahasiswaGraph(navController: NavController) {
-    composable(Routes.Mahasiswa.BERANDA) { PlaceholderScreen("Beranda Mahasiswa") }
+    composable(Routes.Mahasiswa.BERANDA) {
+        BerandaRoute(
+            onLihatSemuaLowongan = { navController.navigateToTab(Routes.Mahasiswa.LOWONGAN) },
+            onLihatSemuaLamaran = { navController.navigateToTab(Routes.Mahasiswa.LAMARAN) },
+            onLihatMagang = { navController.navigateToTab(Routes.Mahasiswa.MAGANG) },
+            onDetailLowongan = { id -> navController.navigate(Routes.Mahasiswa.detailLowongan(id)) }
+        )
+    }
 
     composable(Routes.Mahasiswa.LOWONGAN) {
         LowonganRoute(

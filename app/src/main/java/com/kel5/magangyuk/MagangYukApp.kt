@@ -5,6 +5,7 @@ import android.util.Log
 import com.kel5.magangyuk.data.local.AppDatabase
 import com.kel5.magangyuk.data.local.DatabaseSeeder
 import com.kel5.magangyuk.data.repository.AuthRepository
+import com.kel5.magangyuk.data.repository.BerandaRepository
 import com.kel5.magangyuk.data.repository.LamaranRepository
 import com.kel5.magangyuk.data.repository.LaporanRepository
 import com.kel5.magangyuk.data.repository.LogbookRepository
@@ -62,6 +63,15 @@ class MagangYukApp : Application() {
             database.lamaranDao(),
             database.magangDao(),
             lowonganRepository
+        )
+    }
+
+    val berandaRepository: BerandaRepository by lazy {
+        BerandaRepository(
+            database.mahasiswaDao(),
+            lowonganMahasiswaRepository,
+            lamaranRepository,
+            magangRepository
         )
     }
 
