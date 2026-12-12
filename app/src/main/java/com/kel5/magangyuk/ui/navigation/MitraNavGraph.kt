@@ -8,6 +8,9 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.kel5.magangyuk.MagangYukApp
+import com.kel5.magangyuk.ui.mitra.beranda.BerandaMitraScreen
+import com.kel5.magangyuk.ui.mitra.beranda.BerandaMitraViewModel
+import com.kel5.magangyuk.ui.mitra.beranda.BerandaMitraViewModelFactory
 import com.kel5.magangyuk.ui.mitra.lowongan.FormLowonganScreen
 import com.kel5.magangyuk.ui.mitra.lowongan.FormLowonganViewModel
 import com.kel5.magangyuk.ui.mitra.lowongan.FormLowonganViewModelFactory
@@ -25,7 +28,21 @@ import com.kel5.magangyuk.ui.mitra.magang.DetailMagangScreen
 import com.kel5.magangyuk.ui.mitra.magang.MagangRoutes
 
 fun NavGraphBuilder.mitraGraph(navController: NavController) {
-    composable(Routes.Mitra.BERANDA) { PlaceholderScreen("Beranda Mitra") }
+    composable(Routes.Mitra.BERANDA) {
+        val app = LocalContext.current.applicationContext as MagangYukApp
+        val viewModel: BerandaMitraViewModel = viewModel(factory = BerandaMitraViewModelFactory(app))
+        BerandaMitraScreen(
+            viewModel = viewModel,
+            // "Lihat semua" pindah ke tab Pelamar / Magang.
+            // launchSingleTop mencegah layar yang sama menumpuk kalau diketuk berkali-kali.
+            onLihatSemuaPelamar = {
+                navController.navigate(Routes.Mitra.PELAMAR) { launchSingleTop = true }
+            },
+            onLihatSemuaMagang = {
+                navController.navigate(Routes.Mitra.MAGANG) { launchSingleTop = true }
+            }
+        )
+    }
 
     composable(Routes.Mitra.LOWONGAN) {
         val app = LocalContext.current.applicationContext as MagangYukApp
