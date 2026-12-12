@@ -27,6 +27,7 @@ import com.kel5.magangyuk.util.LocationProvider
 import com.kel5.magangyuk.data.repository.PelamarRepository
 import com.kel5.magangyuk.data.repository.MagangDetailRepository
 import com.kel5.magangyuk.data.repository.PenilaianRepository
+import com.kel5.magangyuk.data.repository.BerandaMitraRepository
 
 // Dijalankan Android satu kali setiap app dimulai, sebelum layar pertama muncul
 class MagangYukApp : Application() {
@@ -138,4 +139,16 @@ class MagangYukApp : Application() {
     val pelamarRepository: PelamarRepository by lazy {
         PelamarRepository(database, notifikasiRepository)
     }
+
+    // BARU: data untuk layar Beranda Mitra (3 angka + 2 daftar singkat)
+    val berandaMitraRepository: BerandaMitraRepository by lazy {
+        BerandaMitraRepository(
+            database.lowonganDao(),
+            database.lamaranDao(),
+            database.magangDao(),
+            database.mitraDao(),   // untuk nama perusahaan
+            lowonganRepository
+        )
+    }
+
 }
