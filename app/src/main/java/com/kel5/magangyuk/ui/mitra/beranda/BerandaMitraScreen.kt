@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -32,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.kel5.magangyuk.data.local.dao.MagangMitraItem
 import com.kel5.magangyuk.data.local.model.PelamarItem
 import com.kel5.magangyuk.ui.common.ChipTone
@@ -46,6 +46,13 @@ import com.kel5.magangyuk.ui.theme.White
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+
+private val UkJudul = 24.sp
+private val UkSubjudul = 14.sp
+private val UkSection = 18.sp
+private val UkNama = 16.sp
+private val UkSedang = 13.sp
+private val UkKecil = 12.sp
 
 @Composable
 fun BerandaMitraScreen(
@@ -70,7 +77,7 @@ fun BerandaMitraScreen(
 
         // data == null berarti masih memuat (atau sesi kosong): tampilkan header saja
         if (data != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatBox("Lowongan Aktif", data.lowonganAktif, Modifier.weight(1f))
                 StatBox("Pelamar Baru", data.pelamarBaru, Modifier.weight(1f))
                 StatBox("Magang Aktif", data.magangAktif, Modifier.weight(1f))
@@ -115,14 +122,14 @@ private fun HeaderBeranda(namaPerusahaan: String) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = "Beranda",
-                style = MaterialTheme.typography.headlineSmall,
+                fontSize = UkJudul,
                 fontWeight = FontWeight.Bold,
                 color = Navy
             )
             if (namaPerusahaan.isNotBlank()) {
                 Text(
                     text = namaPerusahaan,
-                    style = MaterialTheme.typography.bodyMedium,
+                    fontSize = UkSubjudul,
                     color = StatusGrayText
                 )
             }
@@ -145,19 +152,20 @@ private fun StatBox(label: String, angka: Int, modifier: Modifier = Modifier) {
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = "$angka",
-                style = MaterialTheme.typography.headlineSmall,
+                fontSize = UkJudul,
                 fontWeight = FontWeight.Bold,
                 color = Navy
             )
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = StatusGrayText
+                fontSize = UkKecil,
+                color = StatusGrayText,
+                maxLines = 1
             )
         }
     }
@@ -173,7 +181,7 @@ private fun SectionHeader(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
+            fontSize = UkSection,
             fontWeight = FontWeight.Bold,
             color = Navy
         )
@@ -192,7 +200,7 @@ private fun SectionHeader(
         ) {
             Text(
                 text = "Lihat semua",
-                style = MaterialTheme.typography.labelLarge,
+                fontSize = UkSubjudul,
                 fontWeight = FontWeight.SemiBold,
                 color = Navy
             )
@@ -218,22 +226,22 @@ private fun PelamarCard(p: PelamarItem) {
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            InitialAvatar(name = p.nama, highlighted = false)
+            InitialAvatar(name = p.nama, highlighted = false, size = 44.dp)
             Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(
                     text = p.nama,
-                    style = MaterialTheme.typography.titleSmall,
+                    fontSize = UkNama,
                     fontWeight = FontWeight.Bold,
                     color = Navy
                 )
                 Text(
                     text = "${p.nim} · ${p.posisi}",
-                    style = MaterialTheme.typography.bodySmall,
+                    fontSize = UkSedang,
                     color = StatusGrayText
                 )
                 Text(
                     text = formatTanggal(millisKeTanggal(p.tglKirim)),
-                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = UkKecil,
                     color = StatusGrayText.copy(alpha = 0.7f)
                 )
             }
@@ -254,17 +262,17 @@ private fun MagangCard(m: MagangMitraItem) {
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            InitialAvatar(name = m.namaMahasiswa, highlighted = true)
+            InitialAvatar(name = m.namaMahasiswa, highlighted = true, size = 44.dp)
             Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(
                     text = m.namaMahasiswa,
-                    style = MaterialTheme.typography.titleSmall,
+                    fontSize = UkNama,
                     fontWeight = FontWeight.Bold,
                     color = Navy
                 )
                 Text(
                     text = m.posisi,
-                    style = MaterialTheme.typography.bodySmall,
+                    fontSize = UkSedang,
                     color = StatusGrayText
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -272,12 +280,12 @@ private fun MagangCard(m: MagangMitraItem) {
                         Icons.Default.CalendarMonth,
                         contentDescription = null,
                         tint = StatusGrayText,
-                        modifier = Modifier.size(14.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(Modifier.width(4.dp))
                     Text(
                         text = formatPeriode(m.tglMulai, m.tglSelesai),
-                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = UkKecil,
                         color = Navy
                     )
                 }
@@ -291,15 +299,13 @@ private fun MagangCard(m: MagangMitraItem) {
 private fun TeksKosong(teks: String) {
     Text(
         text = teks,
-        style = MaterialTheme.typography.bodyMedium,
+        fontSize = UkSubjudul,
         color = StatusGrayText,
         modifier = Modifier.padding(vertical = 8.dp)
     )
 }
 
 // ---- Format tanggal ----
-// Nama bulan ditulis manual supaya persis seperti Figma ("Agt", bukan "Agu"
-// seperti bawaan Java), dan tidak bergantung bahasa HP.
 private val NAMA_BULAN = listOf(
     "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"
 )

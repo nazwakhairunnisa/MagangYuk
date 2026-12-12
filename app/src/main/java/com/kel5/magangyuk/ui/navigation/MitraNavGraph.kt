@@ -33,14 +33,10 @@ fun NavGraphBuilder.mitraGraph(navController: NavController) {
         val viewModel: BerandaMitraViewModel = viewModel(factory = BerandaMitraViewModelFactory(app))
         BerandaMitraScreen(
             viewModel = viewModel,
-            // "Lihat semua" pindah ke tab Pelamar / Magang.
-            // launchSingleTop mencegah layar yang sama menumpuk kalau diketuk berkali-kali.
-            onLihatSemuaPelamar = {
-                navController.navigate(Routes.Mitra.PELAMAR) { launchSingleTop = true }
-            },
-            onLihatSemuaMagang = {
-                navController.navigate(Routes.Mitra.MAGANG) { launchSingleTop = true }
-            }
+            // Pakai navigateToTab (sama dengan navbar) supaya tumpukan layar tetap rapi
+            // dan tombol Beranda di navbar tetap bisa dipakai untuk kembali.
+            onLihatSemuaPelamar = { navController.navigateToTab(Routes.Mitra.PELAMAR) },
+            onLihatSemuaMagang = { navController.navigateToTab(Routes.Mitra.MAGANG) }
         )
     }
 
