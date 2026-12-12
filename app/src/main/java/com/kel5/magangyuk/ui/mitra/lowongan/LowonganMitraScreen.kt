@@ -46,6 +46,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import com.kel5.magangyuk.data.local.entity.JenisLowongan
 import com.kel5.magangyuk.data.local.entity.ModeKerja
 import com.kel5.magangyuk.data.repository.StatusLowongan
@@ -82,7 +84,7 @@ fun LowonganMitraScreen(
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     text = "Lowongan Saya",
-                    style = MaterialTheme.typography.titleLarge,
+                    fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = Navy
                 )
@@ -290,15 +292,23 @@ private fun AksiButton(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(50),
+        // Padding bawaan Button 24dp terlalu lebar, dikecilkan supaya teks muat
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
         colors = ButtonDefaults.buttonColors(containerColor = container, contentColor = content)
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            modifier = Modifier.size(16.dp)
+            modifier = Modifier.size(14.dp)
         )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(text)
+        Spacer(modifier = Modifier.width(6.dp))
+        // maxLines = 1 mencegah teks turun baris
+        Text(
+            text = text,
+            fontSize = 13.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
