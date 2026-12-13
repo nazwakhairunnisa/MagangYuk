@@ -6,6 +6,8 @@ import com.kel5.magangyuk.data.local.AppDatabase
 import com.kel5.magangyuk.data.local.DatabaseSeeder
 import com.kel5.magangyuk.data.repository.AuthRepository
 import com.kel5.magangyuk.data.repository.BerandaRepository
+import com.kel5.magangyuk.data.repository.BimbinganRepository
+import com.kel5.magangyuk.data.repository.DetailPenilaianDosenRepository
 import com.kel5.magangyuk.data.repository.LamaranRepository
 import com.kel5.magangyuk.data.repository.LaporanRepository
 import com.kel5.magangyuk.data.repository.LogbookRepository
@@ -26,6 +28,7 @@ import com.kel5.magangyuk.util.FileStorage
 import com.kel5.magangyuk.util.LocationProvider
 import com.kel5.magangyuk.data.repository.PelamarRepository
 import com.kel5.magangyuk.data.repository.MagangDetailRepository
+import com.kel5.magangyuk.data.repository.PenilaianDosenRepository
 import com.kel5.magangyuk.data.repository.PenilaianRepository
 
 // Dijalankan Android satu kali setiap app dimulai, sebelum layar pertama muncul
@@ -109,6 +112,20 @@ class MagangYukApp : Application() {
         MagangDetailRepository(database, notifikasiRepository)
     }
 
+    // Menu Bimbingan dosen (read-only)
+    val bimbinganRepository: BimbinganRepository by lazy {
+        BimbinganRepository(database.dosenDao())
+    }
+
+    val penilaianDosenRepository: PenilaianDosenRepository by lazy {
+        PenilaianDosenRepository(database, notifikasiRepository)
+    }
+
+    // Detail Penilaian dosen: review laporan + nilai akademik
+    val detailPenilaianDosenRepository: DetailPenilaianDosenRepository by lazy {
+        DetailPenilaianDosenRepository(database, notifikasiRepository)
+    }
+
     // Splash menunggu tiket ini selesai (join) sebelum mengecek sesi,
     // supaya login pertama tidak gagal karena data belum terisi.
     lateinit var seedJob: Job
@@ -126,6 +143,8 @@ class MagangYukApp : Application() {
             // Cek tawaran kedaluwarsa saat app dibuka (spesifikasi: dicek saat data dimuat,
             // tanpa background job). Harus setelah seed supaya tabelnya sudah terisi.
             tawaranRepository.periksaKedaluwarsa()
+            // Notifikasi dosen: magang selesai tapi belum dinilai (tanpa dobel)
+            penilaianDosenRepository.periksaMagangSelesai()
         }
     }
 

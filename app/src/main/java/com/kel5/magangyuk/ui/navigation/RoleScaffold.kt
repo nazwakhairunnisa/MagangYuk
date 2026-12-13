@@ -35,6 +35,7 @@ import com.kel5.magangyuk.data.local.entity.Role
 import com.kel5.magangyuk.ui.common.AppHeader
 import com.kel5.magangyuk.ui.common.BottomNavBar
 import com.kel5.magangyuk.ui.common.BottomNavItem
+import com.kel5.magangyuk.ui.dosen.penilaian.DosenPenilaianRoutes
 import com.kel5.magangyuk.ui.mitra.lowongan.LowonganRoutes
 import com.kel5.magangyuk.ui.mitra.pelamar.PelamarRoutes
 import com.kel5.magangyuk.ui.notifikasi.NotifikasiPermissionRequester
@@ -83,7 +84,7 @@ fun RoleScaffold(
         val tap = notifTap ?: return@LaunchedEffect
         val sesi = app.sessionManager.session.first()
         if (sesi != null && sesi.userId == tap.userId) {
-            navController.navigateToTab(notifikasiTujuan(role, tap.tipe))
+            navController.bukaTujuan(notifikasiTujuan(role, tap.tipe))
         }
         onNotifTapConsumed() // kosongkan, supaya tidak diproses ulang
     }
@@ -148,7 +149,7 @@ fun RoleScaffold(
                 composable(Routes.NOTIFIKASI) {
                     NotifikasiRoute(
                         onNavigateTo = { item ->
-                            navController.navigateToTab(notifikasiTujuan(role, item.tipe))
+                            navController.bukaTujuan(notifikasiTujuan(role, item.tipe, item.refId))
                         }
                     )
                 }
@@ -184,7 +185,8 @@ private fun hidesAppHeader(route: String?): Boolean {
         PelamarRoutes.DETAIL.substringBefore("/{"),
         MagangRoutes.DETAIL.substringBefore("/{"),
         Routes.Mahasiswa.DETAIL_LOWONGAN.substringBefore("/{"),
-        Routes.Mahasiswa.FORM_LAMARAN.substringBefore("/{")
+        Routes.Mahasiswa.FORM_LAMARAN.substringBefore("/{"),
+        DosenPenilaianRoutes.DETAIL.substringBefore("/{")
     )
     return routesWithOwnHeader.any { route.startsWith(it) }
 }
@@ -192,14 +194,25 @@ private fun hidesAppHeader(route: String?): Boolean {
 // Pindah ke satu menu navbar. Dipakai tap navbar dan ketuk notifikasi.
 internal fun NavController.navigateToTab(route: String) {
     // Notifikasi dan Profil adalah layar sementara dari header, bukan bagian menu mana pun.
-    // Dibuang dulu TANPA saveState, supaya tidak ikut tersimpan lalu muncul lagi saat menu dibuka.
     popBackStack(Routes.NOTIFIKASI, inclusive = true)
     popBackStack(Routes.PROFIL, inclusive = true)
 
     navigate(route) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
+        // Tanpa saveState/restoreState: layar detail yang terbuka di atas sebuah tab
+        // ikut dibuang saat pindah tab, jadi tab selalu kembali ke tampilan awalnya.
+        popUpTo(graph.findStartDestination().id)
         launchSingleTop = true
-        restoreState = true
+    }
+}
+
+// Buka tujuan notifikasi. Rute Detail Penilaian dibuka di atas tab Penilaian,
+// rute lain (menu navbar) memakai navigateToTab seperti biasa.
+private fun NavController.bukaTujuan(route: String) {
+    if (route.startsWith(DosenPenilaianRoutes.DETAIL.substringBefore("/{"))) {
+        navigateToTab(Routes.Dosen.PENILAIAN)
+        navigate(route)
+    } else {
+        navigateToTab(route)
     }
 }
 
