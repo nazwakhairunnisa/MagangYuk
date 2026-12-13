@@ -45,6 +45,7 @@ object DatabaseSeeder {
                 val lowonganIds = seedLowongan(db, akun.mitra1, akun.mitra2)
                 seedLamaran(db, akun, lowonganIds)
                 seedMagang(db, akun)
+                seedBimbinganContoh(db, akun)
             }
         } catch (e: CancellationException) {
             throw e
@@ -367,6 +368,128 @@ object DatabaseSeeder {
                 judul = "Laporan Akhir Magang",
                 filePath = "seed/laporan_dummy.pdf",   // file dummy, belum ada isinya
                 tglUnggah = System.currentTimeMillis()
+            )
+        )
+    }
+
+    // Contoh untuk Menu Bimbingan dan Menu Penilaian dosen.
+    // Tanggal dihitung dari hari ini supaya semua kasus selalu cocok, kapan pun app dijalankan.
+    // Semua lowongan di sini sudah lewat batas daftar, jadi tidak muncul di daftar Lowongan mahasiswa.
+    private suspend fun seedBimbinganContoh(db: AppDatabase, akun: IdAkun) {
+        val today = LocalDate.now()
+
+        fun lowongan(
+            mitraId: Long,
+            posisi: String,
+            divisi: String,
+            mulai: LocalDate,
+            selesai: LocalDate
+        ) = LowonganEntity(
+            mitraId = mitraId,
+            posisi = posisi,
+            divisi = divisi,
+            deskripsi = "Lowongan contoh untuk pengujian Menu Bimbingan dan Penilaian.",
+            persyaratan = "-",
+            jurusan = null,
+            kuota = 3,
+            lokasi = "Medan",
+            mode = ModeKerja.ONSITE,
+            jenis = JenisLowongan.PAID,
+            tglMulai = mulai.toString(),
+            tglSelesai = selesai.toString(),
+            batasDaftar = today.minusDays(40).toString(),
+            pembimbingLapangan = "Pembimbing Contoh"
+        )
+
+        val dao = db.lowonganDao()
+        // Sedang berjalan
+        val lowonganBerjalan1 = dao.insert(lowongan(akun.mitra1, "Software Engineer Intern", "Engineering", today.minusDays(30), today.plusDays(30)))
+        val lowonganBerjalan2 = dao.insert(lowongan(akun.mitra2, "Content Designer Intern", "Desain", today.minusDays(30), today.plusDays(30)))
+        // Selesai 3 hari lalu (masih dalam batas unggah laporan dan jendela nilai)
+        val lowonganSelesai = dao.insert(lowongan(akun.mitra1, "QA Intern", "Quality", today.minusDays(90), today.minusDays(3)))
+        // Selesai 20 hari lalu (lewat batas unggah 7 hari dan jendela nilai 14 hari)
+        val lowonganLewat = dao.insert(lowongan(akun.mitra2, "Support Intern", "Layanan", today.minusDays(120), today.minusDays(20)))
+        // Belum mulai
+        val lowonganBelumMulai = dao.insert(lowongan(akun.mitra1, "Data Entry Intern", "Operasional", today.plusDays(10), today.plusDays(70)))
+
+        // Aktif (belum ada laporan): Dimas, Siti, Putri, Fajar
+        tambahMagangContoh(db, akun.dosen, lowonganBerjalan1, "Dimas Pratama", "231402078", "Teknologi Informasi")
+        tambahMagangContoh(db, akun.dosen, lowonganBerjalan2, "Siti Nurhaliza", "231401012", "Sistem Informasi")
+        tambahMagangContoh(db, akun.dosen, lowonganBerjalan2, "Putri Anjani", "231403033", "Teknologi Informasi")
+        tambahMagangContoh(db, akun.dosen, lowonganBerjalan2, "Fajar Ramadhan", "231402089", "Teknologi Informasi")
+
+        // Perlu Dinilai: laporan sudah ada, satu masih berjalan, satu sudah selesai 3 hari lalu
+        val magangAulia = tambahMagangContoh(db, akun.dosen, lowonganBerjalan1, "Aulia Rahma", "231402045", "Teknologi Informasi")
+        tambahLaporanContoh(db, magangAulia)
+        val magangRizky = tambahMagangContoh(db, akun.dosen, lowonganSelesai, "Rizky Hakim", "231402101", "Teknologi Informasi")
+        tambahLaporanContoh(db, magangRizky)
+
+        // Menunggu Laporan: selesai 3 hari lalu, belum unggah laporan
+        tambahMagangContoh(db, akun.dosen, lowonganSelesai, "Maya Sari", "231402115", "Teknologi Informasi")
+
+        // Ditutup: selesai 20 hari lalu, laporan ada tapi tidak sempat dinilai
+        val magangTono = tambahMagangContoh(db, akun.dosen, lowonganLewat, "Tono Prakoso", "231402120", "Teknologi Informasi")
+        tambahLaporanContoh(db, magangTono)
+
+        // Belum Mulai
+        tambahMagangContoh(db, akun.dosen, lowonganBelumMulai, "Hendra Wijaya", "231402110", "Teknologi Informasi")
+
+        // Tuntas: Alam (dari seedMagang, sudah punya nilai dosen dan mitra)
+    }
+
+    private suspend fun tambahLaporanContoh(db: AppDatabase, magangId: Long) {
+        db.laporanDao().insert(
+            LaporanEntity(
+                magangId = magangId,
+                judul = "Laporan Akhir Magang",
+                filePath = "seed/laporan_dummy.pdf",
+                tglUnggah = System.currentTimeMillis()
+            )
+        )
+    }
+
+    // Satu mahasiswa baru + lamaran Dikonfirmasi + magangnya
+    private suspend fun tambahMagangContoh(
+        db: AppDatabase,
+        dosenId: Long,
+        lowonganId: Long,
+        nama: String,
+        nim: String,
+        prodi: String
+    ): Long {
+        val sekarang = System.currentTimeMillis()
+        val hari = 24L * 60 * 60 * 1000
+
+        val userId = buatUser(db, Role.MAHASISWA, nim)
+        db.mahasiswaDao().insert(
+            MahasiswaEntity(
+                userId = userId,
+                nama = nama,
+                nim = nim,
+                prodi = prodi,
+                fakultas = "Ilmu Komputer dan Teknologi Informasi",
+                telepon = "0812${nim.takeLast(8)}",
+                email = "${nama.lowercase().replace(" ", ".")}@students.kampus.ac.id",
+                dosenId = dosenId
+            )
+        )
+        val lamaranId = db.lamaranDao().insert(
+            LamaranEntity(
+                mahasiswaId = userId,
+                lowonganId = lowonganId,
+                tglKirim = sekarang - 45 * hari,
+                status = StatusLamaran.DIKONFIRMASI,
+                tglDiterima = sekarang - 40 * hari,
+                telepon = "0812${nim.takeLast(8)}",
+                cvPath = "seed/cv_dummy.pdf"
+            )
+        )
+        return db.magangDao().insert(
+            MagangEntity(
+                lamaranId = lamaranId,
+                mahasiswaId = userId,
+                lowonganId = lowonganId,
+                dosenId = dosenId
             )
         )
     }
