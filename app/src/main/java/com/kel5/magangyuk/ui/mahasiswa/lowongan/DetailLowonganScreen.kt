@@ -289,7 +289,7 @@ private fun InfoBox(label: String, value: String, modifier: Modifier = Modifier,
         modifier = modifier
             .background(CreamLight, RoundedCornerShape(16.dp))
             .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.Bottom
+        verticalAlignment = Alignment.Top
     ) {
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodySmall, color = StatusGrayText)

@@ -47,7 +47,7 @@ class LoginViewModel(
     }
 
     fun onPasswordChange(value: String) {
-        _uiState.update { it.copy(password = value, passwordError = null) }
+        _uiState.update { it.copy(password = value, loginIdError = null, passwordError = null) }
     }
 
     fun login() {
@@ -78,7 +78,11 @@ class LoginViewModel(
                 LoginResult.WrongCredentials -> {
                     // Pesan seragam, tidak membocorkan apakah akunnya ada
                     _uiState.update {
-                        it.copy(isLoading = false, passwordError = "Akun atau password salah")
+                        it.copy(
+                            isLoading = false,
+                            loginIdError = "", // Penanda error agar field NIM/Email/NIDN juga bergaris merah
+                            passwordError = "Akun atau password salah"
+                        )
                     }
                 }
             }

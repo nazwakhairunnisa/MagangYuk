@@ -59,6 +59,7 @@ fun AppTextField(
     modifier: Modifier = Modifier,
     placeholder: String = "",
     error: String? = null,
+    isError: Boolean = error != null,
     isPassword: Boolean = false,
     keyboardType: KeyboardType = KeyboardType.Text,
     imeAction: ImeAction = ImeAction.Next,
@@ -77,7 +78,7 @@ fun AppTextField(
 
     val shape = RoundedCornerShape(16.dp)
     val borderColor = when {
-        error != null -> ActionRed
+        isError -> ActionRed
         isFocused -> Navy
         else -> FieldBorder
     }
@@ -161,7 +162,7 @@ fun AppTextField(
             }
         )
 
-        if (error != null) {
+        if (!error.isNullOrBlank()) {
             Text(
                 text = error,
                 modifier = Modifier.padding(top = 4.dp),
