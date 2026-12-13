@@ -145,4 +145,17 @@ interface MagangDao {
 
     @Query("SELECT mahasiswaId FROM magang WHERE id = :magangId")
     suspend fun getMahasiswaId(magangId: Long): Long?
+
+    // BARU (Beranda Mitra): jumlah mahasiswa yang magangnya sedang berjalan.
+    // Aktif = hari ini berada di dalam periode lowongan (tglMulai s/d tglSelesai).
+    // hariIni dikirim dari Repository dengan format "yyyy-MM-dd".
+    @Query(
+        """
+        SELECT COUNT(*) FROM magang m
+        JOIN lowongan l ON l.id = m.lowonganId
+        WHERE l.mitraId = :mitraId
+          AND :hariIni BETWEEN l.tglMulai AND l.tglSelesai
+        """
+    )
+    fun observeJumlahMagangAktif(mitraId: Long, hariIni: String): Flow<Int>
 }

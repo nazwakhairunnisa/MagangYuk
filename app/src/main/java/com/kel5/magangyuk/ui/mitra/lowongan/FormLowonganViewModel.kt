@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+private const val KUOTA_MAKSIMAL = 50
 
 data class FormLowonganState(
     val posisi: String = "",
@@ -86,6 +87,13 @@ class FormLowonganViewModel(
     fun simpan() {
         val s = _state.value
         if (s.saving) return
+        val kuotaAngka = s.kuota.toIntOrNull()
+        if (kuotaAngka != null && kuotaAngka > KUOTA_MAKSIMAL) {
+            _state.update {
+                it.copy(errors = it.errors + ("kuota" to "Kuota maksimal $KUOTA_MAKSIMAL"))
+            }
+            return
+        }
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
             val session = sessionManager.session.first()

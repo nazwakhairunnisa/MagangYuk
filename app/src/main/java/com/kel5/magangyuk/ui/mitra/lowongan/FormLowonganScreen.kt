@@ -116,13 +116,13 @@ fun FormLowonganScreen(
             Column {
                 Text(
                     text = judul,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = Navy
                 )
                 Text(
                     text = "Lengkapi detail posisi magang yang dibuka untuk mitra industri.",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = StatusGrayText
                 )
             }
@@ -177,7 +177,8 @@ fun FormLowonganScreen(
             Field("Kuota", required = true) {
                 TextInput(
                     value = state.kuota,
-                    onChange = { v -> viewModel.ubah { it.copy(kuota = v.filter(Char::isDigit)) } },
+                    // take(3) = maksimal 3 digit (sampai 999), jadi tidak bisa overflow
+                    onChange = { v -> viewModel.ubah { it.copy(kuota = v.filter(Char::isDigit).take(2)) } },
                     placeholder = "0",
                     error = state.errors["kuota"],
                     keyboardType = KeyboardType.Number

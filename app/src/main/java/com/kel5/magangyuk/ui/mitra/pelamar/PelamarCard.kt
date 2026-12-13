@@ -103,12 +103,12 @@ fun PelamarCard(
                     )
                     Text(
                         "${item.nim} · ${item.prodi}", color = Color(0xFF5F6368),
-                        fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                        fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    teksStatus, color = warna.teks, fontSize = 12.sp,
+                    teksStatus, color = warna.teks, fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
@@ -150,7 +150,7 @@ fun PelamarCard(
                         )
                         Spacer(Modifier.width(4.dp))
                     }
-                    Text(labelFooter(item.status), color = Color(0xFF5F6368), fontSize = 12.sp)
+                    Text(labelFooter(item.status), color = Color(0xFF5F6368), fontSize = 13.sp)
                 }
                 Button(
                     onClick = onDetail,
@@ -167,11 +167,12 @@ fun PelamarCard(
 @Composable
 private fun BarisInfo(label: String, nilai: String, tebal: Boolean = true) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, color = Color(0xFF5F6368), fontSize = 12.sp)
+        // Dinaikkan dari 12sp ke 13sp supaya lebih terbaca
+        Text(label, color = Color(0xFF5F6368), fontSize = 13.sp)
         Text(
             nilai,
             color = Navy,
-            fontSize = 12.sp,
+            fontSize = 13.sp,
             fontWeight = if (tebal) FontWeight.SemiBold else FontWeight.Normal
         )
     }

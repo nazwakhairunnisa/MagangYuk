@@ -136,6 +136,7 @@ interface LamaranDao {
         """
     )
     fun observePelamarByMitra(mitraId: Long, lowonganId: Long?): Flow<List<PelamarItem>>
+
     // Satu lamaran apa adanya, dipakai Repository untuk cek lowongan dan penerima notifikasi
     @Query("SELECT * FROM lamaran WHERE id = :id")
     suspend fun getById(id: Long): LamaranEntity?
@@ -170,4 +171,15 @@ interface LamaranDao {
         """
     )
     fun observePelamarById(mitraId: Long, lamaranId: Long): Flow<PelamarItem?>
+
+    // BARU (Beranda Mitra): jumlah pelamar baru = lamaran MENUNGGU di lowongan milik mitra ini.
+    // Pakai Flow supaya angka di Beranda ikut berubah otomatis saat ada lamaran baru.
+    @Query(
+        """
+        SELECT COUNT(*) FROM lamaran
+        INNER JOIN lowongan ON lowongan.id = lamaran.lowonganId
+        WHERE lowongan.mitraId = :mitraId AND lamaran.status = 'MENUNGGU'
+        """
+    )
+    fun observeJumlahPelamarBaru(mitraId: Long): Flow<Int>
 }

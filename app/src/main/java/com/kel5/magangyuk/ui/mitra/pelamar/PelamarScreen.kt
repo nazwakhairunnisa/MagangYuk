@@ -36,6 +36,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kel5.magangyuk.MagangYukApp
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 
 private val Navy = Color(0xFF1E2837)
 private val KremMuda = Color(0xFFF6F3EC)
@@ -101,12 +105,17 @@ private fun FilterLowongan(
     onPilih: (Long?) -> Unit
 ) {
     var terbuka by remember { mutableStateOf(false) }
+    // Menyimpan lebar Row (dalam dp) supaya menu bisa selebar field
+    var lebarField by remember { mutableStateOf(Dp.Unspecified) }
+    val density = LocalDensity.current
     val teks = opsi.firstOrNull { it.id == terpilihId }?.posisi ?: "Semua Lowongan"
 
     Box {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                // onSizeChanged memberi ukuran dalam pixel, kita ubah ke dp
+                .onSizeChanged { lebarField = with(density) { it.width.toDp() } }
                 .clip(RoundedCornerShape(50))
                 .background(Color.White)
                 .clickable { terbuka = true }
@@ -118,7 +127,11 @@ private fun FilterLowongan(
             Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = AbuTeks)
         }
         DropdownMenu(
-            expanded = terbuka, onDismissRequest = { terbuka = false }, shape = RoundedCornerShape(12.dp)
+            expanded = terbuka,
+            onDismissRequest = { terbuka = false },
+            shape = RoundedCornerShape(12.dp),
+            containerColor = Color.White,
+            modifier = if (lebarField != Dp.Unspecified) Modifier.width(lebarField * 0.60f) else Modifier
         ) {
             DropdownMenuItem(
                 text = { Text("Semua Lowongan") },
