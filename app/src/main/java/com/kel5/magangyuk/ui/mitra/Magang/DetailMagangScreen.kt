@@ -163,7 +163,9 @@ fun DetailMagangScreen(
                         onSetujuiClick = { dialogSetujui = true },
                         onRevisiClick = { dialogRevisi = true },
                         onBeriNilai = { sheetNilai = true },
-                        sudahDinilai = nilaiMitra != null)
+                        sudahDinilai = nilaiMitra != null,
+                        // Batas menilai = tanggal selesai + 7 hari (sama dengan aturan bisaBeriNilai)
+                        batasNilai = LocalDate.parse(detail.tglSelesai).plusDays(7))
                 }
             }
         }
