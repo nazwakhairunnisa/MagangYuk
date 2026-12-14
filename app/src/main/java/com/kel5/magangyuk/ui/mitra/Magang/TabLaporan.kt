@@ -48,6 +48,7 @@ import com.kel5.magangyuk.ui.theme.StatusGrayText
 import com.kel5.magangyuk.ui.theme.White
 import java.io.File
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -61,7 +62,8 @@ fun TabLaporan(
     onSetujuiClick: () -> Unit,   // membuka popup Setujui
     onRevisiClick: () -> Unit,    // membuka popup Revisi (catatan diisi di popup)
     onBeriNilai: () -> Unit,
-    sudahDinilai: Boolean = false   // true -> tombol jadi "Edit Nilai"
+    sudahDinilai: Boolean = false,   // true -> tombol jadi "Edit Nilai"
+    batasNilai: LocalDate? = null    // tanggal terakhir boleh menilai (selesai + 7 hari)
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         KartuLaporan(
@@ -72,7 +74,12 @@ fun TabLaporan(
             onRevisiClick = onRevisiClick
         )
         // Tombol nilai tidak bergantung status laporan (keputusan desain nomor 2)
-        KartuBeriNilai(enabled = bisaBeriNilai, sudahDinilai = sudahDinilai, onClick = onBeriNilai)
+        KartuBeriNilai(
+            enabled = bisaBeriNilai,
+            sudahDinilai = sudahDinilai,
+            batasNilai = batasNilai,
+            onClick = onBeriNilai
+        )
     }
 }
 
@@ -279,7 +286,12 @@ private fun IsiLaporan(
 }
 
 @Composable
-private fun KartuBeriNilai(enabled: Boolean, sudahDinilai: Boolean, onClick: () -> Unit) {
+private fun KartuBeriNilai(
+    enabled: Boolean,
+    sudahDinilai: Boolean,
+    batasNilai: LocalDate?,
+    onClick: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -319,7 +331,22 @@ private fun KartuBeriNilai(enabled: Boolean, sudahDinilai: Boolean, onClick: () 
             Spacer(Modifier.width(8.dp))
             Text(if (sudahDinilai) "Edit Nilai" else "Beri Nilai Mahasiswa")
         }
+        // Teks batas: berubah sesuai tombol masih aktif atau sudah terkunci
+        if (batasNilai != null) {
+            Text(
+                text = if (enabled) "Batas penilaian sampai ${formatTanggalBatas(batasNilai)}."
+                else "Batas penilaian sudah lewat (${formatTanggalBatas(batasNilai)}).",
+                style = MaterialTheme.typography.bodySmall,
+                color = StatusGrayText
+            )
+        }
     }
+}
+
+// Contoh hasil: "30 Nov 2026"
+private fun formatTanggalBatas(tanggal: LocalDate): String {
+    val bulan = listOf("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des")
+    return "${tanggal.dayOfMonth} ${bulan[tanggal.monthValue - 1]} ${tanggal.year}"
 }
 
 // Contoh hasil: "2.4 MB · Diunggah 28 Sep 2026". File seed belum ada -> hanya tanggal

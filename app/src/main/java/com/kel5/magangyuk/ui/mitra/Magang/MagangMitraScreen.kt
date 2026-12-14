@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.filled.Lock
 import com.kel5.magangyuk.data.local.dao.MagangMitraItem
 import com.kel5.magangyuk.data.local.entity.StatusReview
 import com.kel5.magangyuk.ui.common.ChipTone
@@ -267,14 +268,20 @@ private fun MagangMitraCard(
                             Icons.Default.CheckCircle else Icons.Default.Description
                     )
                 }
-                if (item.nilaiMitra == null) {
-                    PillTeks("Belum dinilai", TagTone.NEUTRAL, Icons.Default.Star)
-                } else {
+                // Penilaian ditutup = belum ada nilai DAN sudah lewat 1 minggu setelah tanggal selesai
+                val penilaianDitutup = item.nilaiMitra == null &&
+                        LocalDate.now().isAfter(LocalDate.parse(item.tglSelesai).plusDays(7))
+
+                if (item.nilaiMitra != null) {
                     PillTeks(
                         text = "Nilai: " + String.format(Locale("id", "ID"), "%.2f", item.nilaiMitra),
                         tone = TagTone.PURPLE,
                         icon = Icons.Default.Star
                     )
+                } else if (penilaianDitutup) {
+                    PillTeks("Penilaian ditutup", TagTone.NEUTRAL, Icons.Default.Lock)
+                } else {
+                    PillTeks("Belum dinilai", TagTone.NEUTRAL, Icons.Default.Star)
                 }
             }
 
