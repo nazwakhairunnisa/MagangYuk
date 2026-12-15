@@ -71,6 +71,7 @@ private data class IdDemo(
  *   221402070 Rafi    : tawaran hampir habis (sisa 1 hari)
  *   231402045 Aulia   : magang berjalan, laporan sudah disetujui mitra, menunggu dosen
  *   231402101 Rizky   : magang selesai 3 hari lalu, laporan REVISI, nilai mitra sudah masuk
+ *   231402130 Reza    : magang berjalan di Teknusa, laporan Menunggu (dosen dan mitra), belum ada nilai
  *
  * Mitra (login pakai email perusahaan)
  *   hrd@teknusa.co.id       PT Teknologi Nusantara (banyak pelamar, ada lowongan kuota penuh)
@@ -388,7 +389,7 @@ object DatabaseSeeder {
             kegiatan = KEGIATAN_DATA, jumlahLogbook = 5
         )
 
-        // Laporan akhir, review dosen dan mitra masih Menunggu (supaya bisa didemokan Setujui/Revisi)
+        // Laporan akhir Alam: dosen sudah menyetujui
         tambahLaporanContoh(
             db, idMagang, judul = "Laporan Akhir Magang: Analisis Data Penjualan",
             statusDosen = StatusReview.DISETUJUI,
@@ -512,7 +513,6 @@ object DatabaseSeeder {
         val lowonganBerjalan2 = dao.insert(lowongan(akun.mitra2, "Content Designer Intern", "Desain", today.minusDays(30), today.plusDays(30)))
         // Selesai 3 hari lalu (masih dalam batas unggah laporan dan jendela nilai)
         val lowonganSelesai = dao.insert(lowongan(akun.mitra1, "QA Intern", "Quality", today.minusDays(90), today.minusDays(3)))
-        // Selesai 20 hari lalu (lewat batas unggah 7 hari dan jendela nilai 14 hari)
         // Belum mulai
         val lowonganBelumMulai = dao.insert(lowongan(akun.mitra1, "Data Entry Intern", "Operasional", today.plusDays(10), today.plusDays(70)))
 
@@ -557,6 +557,20 @@ object DatabaseSeeder {
 
         // Belum Mulai (tanpa presensi dan logbook, memang belum waktunya)
         tambahMagangContoh(db, akun.dosen, lowonganBelumMulai, "Hendra Wijaya", "231402110", "Teknologi Informasi")
+
+        // Mahasiswa demo laporan (Reza): magang berjalan di Teknusa, laporan sudah diunggah
+        // tapi dosen dan mitra masih Menunggu, dan belum ada nilai sama sekali.
+        val demoLaporan = tambahMagangContoh(
+            db, akun.dosen, lowonganBerjalan1,
+            "Reza Pahlevi", "231402130", "Teknologi Informasi"
+        )
+        seedIsiMagang(db, demoLaporan.magangId, LOKASI_TEKNUSA, today.minusDays(1), 6, KEGIATAN_TEKNIS, 4)
+        tambahLaporanContoh(
+            db, demoLaporan.magangId,
+            judul = "Laporan Akhir Magang: Pengembangan Aplikasi Mobile",
+            unggahHariLalu = 1
+        )
+        // Sengaja tidak memanggil upsertMitra / upsertDosen, jadi belum ada nilai.
 
         return IdBimbingan(aulia, rizky)
     }
