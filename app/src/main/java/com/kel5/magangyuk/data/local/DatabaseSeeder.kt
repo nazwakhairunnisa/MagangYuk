@@ -46,7 +46,7 @@ private data class IdLamaran(
 private data class IdMagang(val magangId: Long, val mahasiswaId: Long)
 
 private data class IdBimbingan(
-    val aulia: IdMagang, val rizky: IdMagang, val maya: IdMagang, val tono: IdMagang
+    val aulia: IdMagang, val rizky: IdMagang
 )
 
 private data class Mhs(val id: Long, val telepon: String)
@@ -509,7 +509,6 @@ object DatabaseSeeder {
         // Selesai 3 hari lalu (masih dalam batas unggah laporan dan jendela nilai)
         val lowonganSelesai = dao.insert(lowongan(akun.mitra1, "QA Intern", "Quality", today.minusDays(90), today.minusDays(3)))
         // Selesai 20 hari lalu (lewat batas unggah 7 hari dan jendela nilai 14 hari)
-        val lowonganLewat = dao.insert(lowongan(akun.mitra2, "Support Intern", "Layanan", today.minusDays(120), today.minusDays(20)))
         // Belum mulai
         val lowonganBelumMulai = dao.insert(lowongan(akun.mitra1, "Data Entry Intern", "Operasional", today.plusDays(10), today.plusDays(70)))
 
@@ -551,21 +550,12 @@ object DatabaseSeeder {
             )
         )
 
-        // Menunggu Laporan: selesai 3 hari lalu, belum unggah laporan
-        val maya = tambahMagangContoh(db, akun.dosen, lowonganSelesai, "Maya Sari", "231402115", "Teknologi Informasi")
-        seedIsiMagang(db, maya.magangId, LOKASI_TEKNUSA, today.minusDays(4), 5, KEGIATAN_TEKNIS, 3)
-
-        // Ditutup: selesai 20 hari lalu, laporan ada tapi tidak sempat dinilai
-        val tono = tambahMagangContoh(db, akun.dosen, lowonganLewat, "Tono Prakoso", "231402120", "Teknologi Informasi")
-        seedIsiMagang(db, tono.magangId, LOKASI_MEDIA, today.minusDays(21), 5, KEGIATAN_DESAIN, 4)
-        tambahLaporanContoh(db, tono.magangId, judul = "Laporan Akhir Magang: Layanan Pelanggan", unggahHariLalu = 25)
-
         // Belum Mulai (tanpa presensi dan logbook, memang belum waktunya)
         tambahMagangContoh(db, akun.dosen, lowonganBelumMulai, "Hendra Wijaya", "231402110", "Teknologi Informasi")
 
-        // Tuntas: Alam (dari seedMagang, sudah punya nilai dosen dan mitra)
-        return IdBimbingan(aulia, rizky, maya, tono)
+        return IdBimbingan(aulia, rizky)
     }
+
 
     private suspend fun tambahLaporanContoh(
         db: AppDatabase,
@@ -974,11 +964,5 @@ object DatabaseSeeder {
         kirim(akun.dosen, TipeNotifikasi.MAGANG_SELESAI, "Magang selesai",
             "Magang Rizky Hakim selesai. Beri nilai sebelum ${tgl(today.plusDays(4))}.",
             bimbingan.rizky.magangId, 3 * 24 * jam)
-        kirim(akun.dosen, TipeNotifikasi.MAGANG_SELESAI, "Magang selesai",
-            "Magang Maya Sari selesai. Beri nilai sebelum ${tgl(today.plusDays(4))}.",
-            bimbingan.maya.magangId, 3 * 24 * jam)
-        kirim(akun.dosen, TipeNotifikasi.MAGANG_SELESAI, "Magang selesai",
-            "Magang Tono Prakoso selesai. Beri nilai sebelum ${tgl(today.minusDays(13))}.",
-            bimbingan.tono.magangId, 20 * 24 * jam, dibaca = true)
     }
 }

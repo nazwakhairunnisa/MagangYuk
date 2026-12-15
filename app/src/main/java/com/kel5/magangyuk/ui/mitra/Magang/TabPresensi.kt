@@ -48,16 +48,13 @@ fun TabPresensi(presensi: List<PresensiEntity>) {
     val tepatWaktu = presensi.size - terlambat
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        // Satu kartu putih, dua kolom: Tepat Waktu | Terlambat (disorot krem)
+        // Dua kotak terpisah dengan warna sama, murni info (tidak ada clickable)
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(White, RoundedCornerShape(16.dp))
-                .padding(horizontal = 10.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            StatItem(label = "Tepat Waktu", value = tepatWaktu, background = Color.Transparent)
-            StatItem(label = "Terlambat", value = terlambat, background = CreamLight)
+            StatItem(label = "Tepat Waktu", value = tepatWaktu)
+            StatItem(label = "Terlambat", value = terlambat)
         }
 
         Row(
@@ -91,30 +88,29 @@ fun TabPresensi(presensi: List<PresensiEntity>) {
 
 // Satu kolom statistik. RowScope supaya bisa pakai weight(1f) (lebar dibagi rata).
 @Composable
-private fun RowScope.StatItem(label: String, value: Int, background: Color) {
+private fun RowScope.StatItem(label: String, value: Int) {
     Column(
         modifier = Modifier
             .weight(1f)
-            .background(background, RoundedCornerShape(12.dp))
-            .padding(vertical = 8.dp),
+            .background(White, RoundedCornerShape(16.dp))
+            .padding(vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.bodySmall,   // 12sp, lebih kecil dari sebelumnya
+            style = MaterialTheme.typography.bodySmall,
             color = StatusGrayText,
             textAlign = TextAlign.Center
         )
         Text(
             text = value.toString(),
-            style = MaterialTheme.typography.titleMedium,  // 16sp, tidak lagi 22sp
+            style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = Navy
         )
     }
 }
-
 @Composable
 private fun PresensiCard(item: PresensiEntity) {
     Column(
