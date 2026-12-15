@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.kel5.magangyuk.data.local.dao.LowonganUntukMahasiswa
+import com.kel5.magangyuk.data.repository.LowonganDaftarItem
 import com.kel5.magangyuk.data.local.entity.JenisLowongan
 import com.kel5.magangyuk.data.local.entity.ModeKerja
 import com.kel5.magangyuk.data.repository.FilterLowongan
@@ -23,13 +23,13 @@ import kotlinx.coroutines.launch
 // Semua yang dibutuhkan layar, dalam satu objek
 data class LowonganUiState(
     val isLoading: Boolean = true,
-    val daftar: List<LowonganUntukMahasiswa> = emptyList(), // sudah disaring
+    val daftar: List<LowonganDaftarItem> = emptyList(), // sudah disaring
     val filter: FilterLowongan = FilterLowongan(),
     // Pilihan untuk bottom sheet filter, diambil dari data yang ada (distinct)
     val opsiJurusan: List<String> = emptyList(),
     val opsiLokasi: List<String> = emptyList(),
     // Membedakan empty state: "belum ada lowongan" vs "tidak ada yang cocok dengan filter"
-    val adaLowonganAktif: Boolean = false
+    val adaLowongan: Boolean = false
 )
 
 class LowonganViewModel(
@@ -42,15 +42,15 @@ class LowonganViewModel(
     private val filter = MutableStateFlow(FilterLowongan(kataKunci = kataKunciAwal))
 
     val uiState: StateFlow<LowonganUiState> =
-        combine(repository.observeAktif(mahasiswaId), filter) { semua, f ->
+        combine(repository.observeDaftar(mahasiswaId), filter) { semua, f ->
             LowonganUiState(
                 isLoading = false,
                 daftar = semua.terapkan(f),
                 filter = f,
-                opsiJurusan = semua.mapNotNull { it.lowongan.jurusan?.takeIf { j -> j.isNotBlank() } }
+                opsiJurusan = semua.mapNotNull { it.data.lowongan.jurusan?.takeIf { j -> j.isNotBlank() } }
                     .distinct().sorted(),
-                opsiLokasi = semua.map { kotaDari(it.lowongan.lokasi) }.distinct().sorted(),
-                adaLowonganAktif = semua.isNotEmpty()
+                opsiLokasi = semua.map { kotaDari(it.data.lowongan.lokasi) }.distinct().sorted(),
+                adaLowongan = semua.isNotEmpty()
             )
         }.stateIn(
             scope = viewModelScope,

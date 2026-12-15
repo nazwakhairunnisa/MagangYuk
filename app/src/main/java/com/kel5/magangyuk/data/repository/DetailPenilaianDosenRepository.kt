@@ -85,9 +85,12 @@ class DetailPenilaianDosenRepository(
         val detail = dosenDao.getDetailPenilaian(magangId, dosenId)
             ?: return@withTransaction gagal("Magang tidak ditemukan")
 
-        // Keputusan tim: dosen baru bisa menilai setelah laporan diunggah
-        if (laporanDao.getByMagang(magangId) == null) {
-            return@withTransaction gagal("Laporan akhir belum diunggah")
+        // dosen baru bisa menilai setelah laporan diunggah
+        val laporan = laporanDao.getByMagang(magangId)
+            ?: return@withTransaction gagal("Laporan akhir belum diunggah")
+        // Dosen harus menyetujui laporan dulu sebelum menilai
+        if (laporan.statusDosen != StatusReview.DISETUJUI) {
+            return@withTransaction gagal("Setujui laporan terlebih dahulu sebelum menilai.")
         }
         // Batas waktu dosen: sampai selesai + 14 hari (AturanPenilaianDosen)
         val dalamJendela = AturanPenilaianDosen.dalamJendelaNilai(

@@ -270,6 +270,8 @@ private fun labelStatus(status: StatusPenilaian) = when (status) {
     StatusPenilaian.BELUM_MULAI -> "● Belum Mulai"
     StatusPenilaian.AKTIF -> "● Aktif"
     StatusPenilaian.PERLU_DINILAI -> "● Perlu Dinilai"
+    StatusPenilaian.MENUNGGU_REVIEW -> "● Menunggu Review"
+    StatusPenilaian.MENUNGGU_REVISI -> "● Menunggu Laporan Revisi"
     StatusPenilaian.MENUNGGU_LAPORAN -> "● Menunggu Laporan"
     StatusPenilaian.DITUTUP -> "● Ditutup"
     StatusPenilaian.TUNTAS -> "● Tuntas"
@@ -279,6 +281,7 @@ private fun toneStatus(status: StatusPenilaian) = when (status) {
     StatusPenilaian.BELUM_MULAI, StatusPenilaian.MENUNGGU_LAPORAN -> ChipTone.GRAY
     StatusPenilaian.AKTIF -> ChipTone.BLUE
     StatusPenilaian.PERLU_DINILAI -> ChipTone.YELLOW
-    StatusPenilaian.DITUTUP -> ChipTone.RED
+    StatusPenilaian.MENUNGGU_REVIEW -> ChipTone.YELLOW
+    StatusPenilaian.DITUTUP, StatusPenilaian.MENUNGGU_REVISI -> ChipTone.RED
     StatusPenilaian.TUNTAS -> ChipTone.GREEN
 }

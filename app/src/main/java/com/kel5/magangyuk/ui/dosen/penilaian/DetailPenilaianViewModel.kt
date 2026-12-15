@@ -219,6 +219,8 @@ private fun DataDetail.keUi(aksi: AksiReviewState, form: FormNilaiDosenState): D
     val selesai = LocalDate.parse(item.tglSelesai)
 
     val adaLaporan = laporan != null
+    val statusReview = laporan?.statusDosen
+    val disetujui = statusReview == StatusReview.DISETUJUI
     val dalamJendela = AturanPenilaianDosen.dalamJendelaNilai(mulai, selesai, hariIni)
     val batas = formatTanggal(AturanPenilaianDosen.batasNilai(selesai))
 
@@ -235,10 +237,12 @@ private fun DataDetail.keUi(aksi: AksiReviewState, form: FormNilaiDosenState): D
         laporan = laporan,
         nilaiMitra = nilaiMitra,
         nilaiDosen = nilaiDosen,
-        bisaMenilai = adaLaporan && dalamJendela,
+        bisaMenilai = adaLaporan && disetujui && dalamJendela,
         petunjukNilai = when {
             !adaLaporan -> "Tersedia setelah mahasiswa mengunggah laporan akhir."
             !dalamJendela -> "Batas penilaian sudah lewat ($batas)."
+            statusReview == StatusReview.REVISI -> "Menunggu mahasiswa mengunggah ulang laporan hasil revisi."
+            !disetujui -> "Setujui laporan terlebih dahulu untuk membuka penilaian."
             else -> "Dapat dinilai dan diedit sampai $batas."
         },
         aksi = aksi,

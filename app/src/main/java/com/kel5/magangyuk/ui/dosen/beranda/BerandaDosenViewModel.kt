@@ -87,7 +87,7 @@ private fun List<BerandaDosenItem>.keUi(nama: String): BerandaDosenUiState {
         val status = StatusMagang.dari(mulai, selesai, hariIni)
         val sudahDinilai = m.nilaiDosen != null
         if (sudahDinilai) jumlahSudahDinilai++
-        else if (m.statusReviewDosen != null &&            // laporan sudah diunggah
+        else if (m.statusReviewDosen == StatusReview.DISETUJUI &&
             AturanPenilaianDosen.dalamJendelaNilai(mulai, selesai, hariIni)
         ) jumlahPerluDinilai++
 

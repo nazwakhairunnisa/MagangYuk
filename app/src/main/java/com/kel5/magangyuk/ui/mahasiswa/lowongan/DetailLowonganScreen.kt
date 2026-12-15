@@ -201,7 +201,8 @@ private fun Konten(detail: DetailLowongan, onBookmark: () -> Unit) {
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             InfoBox("Batas Pendaftaran", formatTanggal(l.batasDaftar), Modifier.weight(1f).fillMaxHeight())
             InfoBox(
-                "Sisa Kuota", "${detail.sisaKuota} / ${l.kuota}",
+                // terisi / total: 3 / 4 = sisa 1 slot, 4 / 4 = penuh
+                "Kuota Terisi", "${item.terisi} / ${l.kuota}",
                 Modifier.weight(1f).fillMaxHeight(), showDot = true
             )
         }

@@ -150,7 +150,7 @@ private fun LowonganScreen(
                 state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = Navy)
                 }
-                !state.adaLowonganAktif -> EmptyState(
+                !state.adaLowongan -> EmptyState(
                     icon = Icons.Default.Search,
                     text = "Belum ada lowongan yang dibuka."
                 )
@@ -163,11 +163,14 @@ private fun LowonganScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     // key = id: Compose tahu item mana yang berubah, jadi animasi dan scroll stabil
-                    items(state.daftar, key = { it.lowongan.id }) { item ->
+                    items(state.daftar, key = { it.data.lowongan.id }) { entry ->
                         LowonganCard(
-                            item = item,
-                            onDetailClick = { onDetailClick(item.lowongan.id) },
-                            onBookmarkClick = { onBookmark(item.lowongan.id, !item.dibookmark) }
+                            item = entry.data,
+                            status = entry.status,
+                            onDetailClick = { onDetailClick(entry.data.lowongan.id) },
+                            onBookmarkClick = {
+                                onBookmark(entry.data.lowongan.id, !entry.data.dibookmark)
+                            }
                         )
                     }
                 }

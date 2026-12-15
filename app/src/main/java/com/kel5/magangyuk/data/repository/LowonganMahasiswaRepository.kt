@@ -24,6 +24,12 @@ data class DetailLowongan(
     val kondisiTombol: KondisiTombol
 )
 
+// Satu baris di daftar: data lowongan + statusnya (AKTIF / TUTUP karena penuh)
+data class LowonganDaftarItem(
+    val data: LowonganUntukMahasiswa,
+    val status: StatusLowongan
+)
+
 class LowonganMahasiswaRepository(
     private val lowonganDao: LowonganDao,
     private val bookmarkDao: BookmarkDao,
@@ -32,12 +38,25 @@ class LowonganMahasiswaRepository(
     private val lowonganRepository: LowonganRepository // punya B: sumber aturan status
 ) {
 
-    // Hanya lowongan berstatus AKTIF (aturan spesifikasi D.3).
-    fun observeAktif(mahasiswaId: Long): Flow<List<LowonganUntukMahasiswa>> =
+    // Daftar menu Lowongan: yang AKTIF + yang TUTUP hanya karena kuota penuh.
+    // hitungStatus(terisi = 0) mengabaikan kuota, jadi hasilnya AKTIF
+    // artinya lowongan belum lewat batas dan tidak ditutup manual.
+    fun observeDaftar(mahasiswaId: Long): Flow<List<LowonganDaftarItem>> =
         lowonganDao.observeUntukMahasiswa(mahasiswaId).map { daftar ->
-            daftar.filter {
-                lowonganRepository.hitungStatus(it.lowongan, it.terisi) == StatusLowongan.AKTIF
-            }
+            daftar
+                .mapNotNull { item ->
+                    val tanpaKuota = lowonganRepository.hitungStatus(item.lowongan, terisi = 0)
+                    if (tanpaKuota != StatusLowongan.AKTIF) {
+                        null // lewat batas / ditutup manual: tidak ditampilkan
+                    } else {
+                        LowonganDaftarItem(
+                            data = item,
+                            status = lowonganRepository.hitungStatus(item.lowongan, item.terisi)
+                        )
+                    }
+                }
+                // Urutan enum: AKTIF dulu, TUTUP di bawah. sortedBy stabil, urutan terbaru tetap terjaga.
+                .sortedBy { it.status }
         }
 
     // Detail satu lowongan + kondisi tombol. combine = tiap salah satu dari 4 sumber berubah,

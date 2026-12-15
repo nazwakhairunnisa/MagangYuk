@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kel5.magangyuk.MagangYukApp
 import com.kel5.magangyuk.data.local.entity.StatusLamaran
+import com.kel5.magangyuk.data.repository.StatusLowongan
 import com.kel5.magangyuk.ui.common.AppButton
 import com.kel5.magangyuk.ui.common.ChipTone
 import com.kel5.magangyuk.ui.common.InitialAvatar
@@ -145,13 +146,12 @@ private fun BerandaScreen(
             items(state.lamaranTerbaru, key = { "lamaran-${it.id}" }) { BarisLamaran(it) }
         }
 
-        // Spesifikasi diam soal ini saat mahasiswa sudah magang, jadi tetap tampil.
-        // Kalau tim sepakat menyembunyikan: bungkus dengan `if (state.kartuStatus !is KartuStatus.Magang)`
         if (state.rekomendasi.isNotEmpty()) {
             item { JudulBagian("Rekomendasi Lowongan", onLihatSemuaLowongan) }
             items(state.rekomendasi, key = { "rek-${it.lowongan.id}" }) { item ->
                 LowonganCard(
                     item = item,
+                    status = StatusLowongan.AKTIF, // rekomendasi hanya lowongan Aktif, jadi tanpa chip Kuota Penuh
                     onDetailClick = { onDetailLowongan(item.lowongan.id) },
                     onBookmarkClick = { onBookmark(item.lowongan.id, !item.dibookmark) }
                 )

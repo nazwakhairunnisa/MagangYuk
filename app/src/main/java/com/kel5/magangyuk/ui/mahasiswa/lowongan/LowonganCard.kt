@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,8 +32,11 @@ import androidx.compose.ui.unit.dp
 import com.kel5.magangyuk.data.local.dao.LowonganUntukMahasiswa
 import com.kel5.magangyuk.data.local.entity.JenisLowongan
 import com.kel5.magangyuk.data.local.entity.ModeKerja
+import com.kel5.magangyuk.data.repository.StatusLowongan
 import com.kel5.magangyuk.ui.common.AppButton
+import com.kel5.magangyuk.ui.common.ChipTone
 import com.kel5.magangyuk.ui.common.InfoTag
+import com.kel5.magangyuk.ui.common.StatusChip
 import com.kel5.magangyuk.ui.common.TagTone
 import com.kel5.magangyuk.ui.theme.CreamLight
 import com.kel5.magangyuk.ui.theme.Navy
@@ -40,9 +45,11 @@ import com.kel5.magangyuk.ui.theme.White
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LowonganCard(
     item: LowonganUntukMahasiswa,
+    status: StatusLowongan,
     onDetailClick: () -> Unit,
     onBookmarkClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -94,11 +101,18 @@ fun LowonganCard(
             }
         }
 
-        // Tag: Paid/Unpaid (ungu), durasi dan mode (abu)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // FlowRow: kalau tag tidak muat satu baris, otomatis turun (chip Tutup menambah satu tag)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             InfoTag(labelJenis(l.jenis), tone = TagTone.PURPLE)
             InfoTag("${durasiBulan(l.tglMulai, l.tglSelesai)} bulan")
             InfoTag(labelMode(l.mode))
+            if (status == StatusLowongan.TUTUP) {
+                // Tutup karena kuota penuh. Warna abu sesuai palet status (bagian A.2)
+                StatusChip(text = "Kuota Penuh", tone = ChipTone.GRAY)
+            }
         }
 
         // Baris bawah: lokasi + tombol Details

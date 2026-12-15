@@ -29,7 +29,8 @@ data class PenilaianDosenItem(
     val tglSelesai: String,
     val sudahUnggahLaporan: Boolean,
     val nilaiDosen: Int?,
-    val nilaiMitra: Double?     // rata-rata 4 aspek, sama seperti query sisi mitra
+    val nilaiMitra: Double?,     // rata-rata 4 aspek, sama seperti query sisi mitra
+    val statusReviewDosen: StatusReview?
 )
 
 // Header Detail Penilaian. Nilai mitra, nilai dosen, dll diambil lewat flow terpisah di repository.
@@ -125,7 +126,8 @@ interface DosenDao {
                l.tglSelesai AS tglSelesai,
                (lp.id IS NOT NULL) AS sudahUnggahLaporan,
                pd.nilaiAkademik AS nilaiDosen,
-               (pm.kedisiplinan + pm.kerjaSama + pm.keterampilan + pm.hasilKerja) / 4.0 AS nilaiMitra
+               (pm.kedisiplinan + pm.kerjaSama + pm.keterampilan + pm.hasilKerja) / 4.0 AS nilaiMitra,
+               lp.statusDosen AS statusReviewDosen
         FROM magang m
         JOIN mahasiswa mh ON mh.userId = m.mahasiswaId
         JOIN lowongan l ON l.id = m.lowonganId

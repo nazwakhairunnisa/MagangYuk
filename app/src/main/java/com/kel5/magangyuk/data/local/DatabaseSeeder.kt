@@ -389,7 +389,11 @@ object DatabaseSeeder {
         )
 
         // Laporan akhir, review dosen dan mitra masih Menunggu (supaya bisa didemokan Setujui/Revisi)
-        tambahLaporanContoh(db, idMagang, judul = "Laporan Akhir Magang: Analisis Data Penjualan", unggahHariLalu = 1)
+        tambahLaporanContoh(
+            db, idMagang, judul = "Laporan Akhir Magang: Analisis Data Penjualan",
+            statusDosen = StatusReview.DISETUJUI,
+            unggahHariLalu = 1
+        )
 
         // Nilai contoh. Angkanya sama dengan Figma: mitra 88,75, dosen 86 -> akhir 87,65
         db.penilaianDao().upsertMitra(
@@ -522,17 +526,18 @@ object DatabaseSeeder {
         val fajar = tambahMagangContoh(db, akun.dosen, lowonganBerjalan2, "Fajar Ramadhan", "231402089", "Teknologi Informasi")
         seedIsiMagang(db, fajar.magangId, LOKASI_MEDIA, today.minusDays(1), 5, KEGIATAN_DESAIN, 2)
 
-        // Aulia (berjalan): laporan sudah disetujui MITRA, menunggu review DOSEN.
+        // Aulia (berjalan): laporan sudah disetujui dosen dan mitra -> dosen bisa demo Beri Nilai Akademik.
         // Mitra bisa demo Beri Nilai, dosen bisa demo Setujui/Revisi.
         val aulia = tambahMagangContoh(db, akun.dosen, lowonganBerjalan1, "Aulia Rahma", "231402045", "Teknologi Informasi")
         seedIsiMagang(db, aulia.magangId, LOKASI_TEKNUSA, today.minusDays(1), 8, KEGIATAN_TEKNIS, 5)
         tambahLaporanContoh(
             db, aulia.magangId, judul = "Laporan Akhir Magang: Pengembangan Fitur Aplikasi",
+            statusDosen = StatusReview.DISETUJUI,
             statusMitra = StatusReview.DISETUJUI, unggahHariLalu = 2
         )
 
-        // Rizky (selesai 3 hari lalu): laporan diminta REVISI oleh dosen (demo Unggah Ulang),
-        // nilai mitra sudah masuk, nilai dosen belum -> dosen bisa demo Beri Nilai Akademik.
+        // Rizky (selesai 3 hari lalu): laporan diminta REVISI -> nilai dosen terkunci sampai mahasiswa unggah ulang
+        // dan dosen menyetujui. Nilai mitra sudah masuk.
         val rizky = tambahMagangContoh(db, akun.dosen, lowonganSelesai, "Rizky Hakim", "231402101", "Teknologi Informasi")
         seedIsiMagang(db, rizky.magangId, LOKASI_TEKNUSA, today.minusDays(4), 7, KEGIATAN_TEKNIS, 5)
         tambahLaporanContoh(
@@ -960,9 +965,9 @@ object DatabaseSeeder {
             "Aulia Rahma mengunggah laporan akhir.", bimbingan.aulia.magangId, 2 * 24 * jam)
         kirim(akun.dosen, TipeNotifikasi.LAPORAN_DIUNGGAH, "Laporan diunggah",
             "Rizky Hakim mengunggah laporan akhir.", bimbingan.rizky.magangId, 3 * 24 * jam, dibaca = true)
-        // Batas nilai = tanggal selesai + 7 hari
+        // Batas nilai dosen = tanggal selesai + 14 hari
         kirim(akun.dosen, TipeNotifikasi.MAGANG_SELESAI, "Magang selesai",
-            "Magang Rizky Hakim selesai. Beri nilai sebelum ${tgl(today.plusDays(4))}.",
+            "Magang Rizky Hakim selesai. Beri nilai sebelum ${tgl(today.plusDays(11))}.",
             bimbingan.rizky.magangId, 3 * 24 * jam)
     }
 }

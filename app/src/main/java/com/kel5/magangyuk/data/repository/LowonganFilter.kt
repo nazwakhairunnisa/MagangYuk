@@ -20,9 +20,10 @@ data class FilterLowongan(
 // Lokasi disimpan sebagai teks bebas ("Medan, Sumatera Utara"), jadi kota = bagian sebelum koma
 fun kotaDari(lokasi: String): String = lokasi.substringBefore(",").trim()
 
-// Fungsi murni (input -> output, tanpa database), jadi gampang dites dan dijelaskan
-fun List<LowonganUntukMahasiswa>.terapkan(filter: FilterLowongan): List<LowonganUntukMahasiswa> =
-    filter { item ->
+// Fungsi murni (input -> output, tanpa database)
+fun List<LowonganDaftarItem>.terapkan(filter: FilterLowongan): List<LowonganDaftarItem> =
+    filter { entry ->
+        val item = entry.data
         val l = item.lowongan
         val cocokKata = filter.kataKunci.isBlank() ||
                 l.posisi.contains(filter.kataKunci.trim(), ignoreCase = true) ||
